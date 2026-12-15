@@ -1,0 +1,325 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[spanish, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{accent}{RGB}{24, 78, 119}
+\definecolor{muted}{RGB}{90, 98, 106}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    urlcolor=accent,
+    pdftitle={Ejercicios Tipo Integrador - Procesos Estocásticos}
+}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE \bfseries \color{accent} Procesos Estocásticos}\\[0.3em]
+    {\large \bfseries Banco de Ejercicios Tipo Evaluación de Promoción}\\[0.3em]
+    {\small \color{muted} Basado en la teórica de Estimación Lineal y la Guía 4 (FIUBA)}
+\end{center}
+
+\vspace{0.4em}
+\hrule
+\vspace{1em}
+
+\begin{enumerate}[leftmargin=*, itemsep=1.2em]
+
+    % 1
+    \item \textbf{Demostración del estimador MMSE.} \\
+    Al demostrar que el estimador de mínimo error cuadrático medio es $\hat{X}_{\mathrm{MMSE}} = \mathbb{E}[X \mid Y]$, se define $\mu(Y) = \mathbb{E}[X \mid Y]$ y $\Delta(Y) = \mu(Y) - \hat{X}(Y)$, y se descompone el MSE como:
+    \[
+        \mathrm{MSE}(\hat{X}) = \mathbb{E}\big[\|X - \mu(Y)\|^2\big] + 2\,\mathbb{E}\big[(X - \mu(Y))^T \Delta(Y)\big] + \mathbb{E}\big[\|\Delta(Y)\|^2\big].
+    \]
+    \begin{itemize}
+        \item Demuestre que el término cruzado $2\,\mathbb{E}\big[(X - \mu(Y))^T \Delta(Y)\big]$ es nulo.
+        \item Explique cómo se concluye a partir de esta descomposición que $\hat{X}_{\mathrm{MMSE}} = \mathbb{E}[X \mid Y]$.
+    \end{itemize}
+
+    % 2
+    \item \textbf{Estimador LMMSE general y relación con el caso Gaussiano.} \\
+    Sean $X \in \mathbb{R}^n$ e $Y \in \mathbb{R}^m$ dos vectores aleatorios con medias $\mu_X$ y $\mu_Y$, respectivamente, y estadística de segundo orden conocida.
+    \begin{itemize}
+        \item A partir del principio de ortogonalidad para un estimador afín $\hat{X} = A Y + b$, plantee el sistema de ecuaciones que deben satisfacer $A$ y $b$.
+        \item Verifique que el estimador resultante $\hat{X}_{\mathrm{LMMSE}} = \mu_X + C_{XY} C_Y^{-1}(Y - \mu_Y)$ es insesgado.
+        \item ¿Bajo qué condición sobre la distribución conjunta de $X$ e $Y$ se cumple que $\hat{X}_{\mathrm{LMMSE}} = \hat{X}_{\mathrm{MMSE}}$? Justifique.
+    \end{itemize}
+
+    % 3
+    \item \textbf{Suavizado, filtrado y predicción en ventana fija.} \\
+    Sean $X(n)$ e $Y(n)$ dos procesos conjuntamente estacionarios en sentido amplio (CESA) de media nula. Considere los problemas de suavizado en una ventana fija $\{y(m), \, 0 \le m \le M\}$ y de filtrado en una ventana deslizante $\{y(m), \, n-M \le m \le n\}$.
+    \begin{itemize}
+        \item Explique por qué, a pesar de que $X(n)$ e $Y(n)$ son CESA, el estimador de suavizado resulta no causal y variante en el tiempo.
+        \item Compare el error de estimación $E(n) = X(n) - \hat{X}(n)$ en ambos esquemas: ¿es $E(n)$ un proceso ESA en el caso del suavizado? ¿Y en el caso del filtrado?
+        \item Demuestre que en ambos casos la estimación reduce la incertidumbre sobre $X(n)$, es decir, $\mathbb{V}[E(n)] \le \sigma_X^2$.
+    \end{itemize}
+
+    % 4
+    \item \textbf{Predicción lineal a $k$ pasos.} \\
+    Se observa directamente un proceso ESA de media nula $X(n)$ en la ventana $\{X(n-M), \dots, X(n)\}$ y se desea predecir $X(n+k)$ con $k \ge 1$ utilizando un estimador LMMSE.
+    \begin{itemize}
+        \item Plantee la matriz de correlación $R_X$ y el vector de correlación cruzada $V(k) = R_{X_{n+k} X}$ que definen al predictor óptimo.
+        \item Justifique por qué el predictor puede implementarse como un filtro FIR LTI cuya respuesta impulsiva depende del horizonte $k$ pero no del instante $n$.
+        \item Para el caso particular de un proceso $\mathrm{AR}(1)$ dado por $X(n) = 0{,}8\,X(n-1) + W(n)$ (con $W(n)$ ruido blanco de media nula), determine el coeficiente óptimo de predicción de un paso ($M = 0$, $k = 1$).
+    \end{itemize}
+
+    % 5
+    \item \textbf{Función costo de Wiener y optimización iterativa.} \\
+    Para un filtro de Wiener FIR de longitud $M+1$ con vector de coeficientes $w \in \mathbb{R}^{M+1}$, la función costo de Wiener está dada por:
+    \[
+        J(w) = \sigma_X^2 - R_{XY} w - w^T R_{YX} + w^T R_Y w.
+    \]
+    \begin{itemize}
+        \item Calcule el gradiente $\nabla J(w)$ y muestre que la condición $\nabla J(w) = 0$ conduce a la solución LMMSE.
+        \item Justifique por qué $J(w)$ posee un único mínimo global y escriba la expresión del costo mínimo $J_{\mathrm{Wiener}}$.
+        \item Muestre que el término de corrección del algoritmo de \textit{steepest descent}, $R_Y w_n - R_{XY}^T$, puede expresarse como $\mathbb{E}[Y E(n)]$, donde $E(n) = w_n^T Y - X(n)$.
+    \end{itemize}
+
+    % 6
+    \item \textbf{Convergencia y error en exceso del algoritmo LMS.} \\
+    Considere la actualización del algoritmo LMS: $w_{n+1} = w_n + \mu\,y(n)e(n)$ (con $e(n) = x(n) - w_n^T y(n)$), y defina el vector de error en los pesos $\epsilon_n = w_n - w^*$, donde $w^* = w_{\mathrm{LMMSE}}$.
+    \begin{itemize}
+        \item Explique por qué el costo alcanzado por el LMS en régimen permanente satisface $J(w_n) = J_{\mathrm{Wiener}} + J_{\mathrm{ex}}(n)$ con $J_{\mathrm{ex}}(n) > 0$.
+        \item Indique la condición sobre el paso $\mu$ en términos de $\mathrm{tr}(R_Y)$ para lograr convergencia en media, y explique cómo puede estimarse dicha cota en la práctica cuando $R_Y$ es desconocida.
+        \item Analice la relación de compromiso (\textit{trade-off}) que existe al elegir un valor de $\mu$ grande frente a uno pequeño.
+    \end{itemize}
+
+    % 7
+    \item \textbf{Algoritmo LMS normalizado (NLMS).} \\
+    En el algoritmo LMS estándar, el término de actualización depende directamente de la norma del vector de observaciones $\|y(n)\|$.
+    \begin{itemize}
+        \item Explique qué problema surge cuando la energía o norma de $y(n)$ varía sustancialmente a lo largo del tiempo.
+        \item Escriba la ecuación de actualización del algoritmo LMS normalizado (NLMS) e indique qué rol cumple la constante de regularización $\lambda > 0$ en el denominador.
+    \end{itemize}
+
+    % 8
+    \item \textbf{Cancelación adaptativa de ruido.} \\
+    Se dispone de una señal medida $Y(n) = X(n) + W(n)$, donde $X(n)$ es la señal de interés y $W(n)$ es ruido, ambos procesos ESA de media nula y descorrelacionados entre sí. Además, se tiene acceso a una señal de referencia $U(n)$ correlacionada con el ruido $W(n)$ pero descorrelacionada con $X(n)$.
+    \begin{itemize}
+        \item Plantee la estructura de un cancelador de ruido mediante un filtro adaptativo LMS cuya entrada es $U(n)$ y cuya señal deseada es $Y(n)$. Indique cuál es la salida útil del sistema.
+        \item Demuestre que minimizar el error cuadrático medio $\mathbb{E}[(Y(n) - \hat{W}(n))^2]$ equivale a minimizar $\mathbb{E}[(X(n) - e(n))^2]$, logrando así la mejor estimación de $X(n)$ en sentido MSE.
+    \end{itemize}
+
+    % 9
+    \item \textbf{Identificación de sistemas vs. ecualización de canales con LMS.} \\
+    Considere un canal LTI desconocido con respuesta impulsiva $h(n)$ al cual ingresa una secuencia conocida $x(n)$, produciendo la salida ruidosa $y(n) = (h * x)(n) + v(n)$.
+    \begin{itemize}
+        \item Compare el planteo del algoritmo LMS para \textit{identificación del canal} y para \textit{ecualización del canal}: indique en cada caso cuál es la señal de entrada al filtro adaptativo, cuál es la señal deseada $d(n)$ y qué representa el error $e(n)$.
+        \item Explique qué ocurre con el desempeño del algoritmo LMS en ambos esquemas si la respuesta impulsiva del canal varía lentamente con el tiempo, y cómo debería ajustarse el parámetro $\mu$.
+    \end{itemize}
+
+    % 10
+    \item \textbf{Estimación lineal en un modelo de medición matricial.} \\
+    Se desea estimar un vector aleatorio gaussiano $X \in \mathbb{R}^n$ de media nula y matriz de correlación $R_X$ a partir de la observación $Y = H X + W$, donde $H \in \mathbb{R}^{n \times n}$ es determinística y conocida, y $W$ es ruido blanco gaussiano de media nula y covarianza $\sigma_W^2 I$, independiente de $X$.
+    \begin{itemize}
+        \item Calcule las matrices $R_{XY}$ y $R_Y$ en función de $R_X$, $H$ y $\sigma_W^2$.
+        \item Obtenga la expresión del estimador MMSE $\hat{X}$ a partir de $Y$ y justifique por qué coincide con el estimador LMMSE.
+    \end{itemize}
+
+\end{enumerate}
+
+\newpage
+
+\begin{center}
+    {\LARGE \bfseries \color{accent} Soluciones Completas}\\[0.3em]
+    {\small \color{muted} Desarrollo detallado y justificado de los 10 ejercicios}
+\end{center}
+
+\vspace{0.4em}
+\hrule
+\vspace{1em}
+
+\begin{enumerate}[leftmargin=*, itemsep=1.2em]
+
+    % Solución 1
+    \item \textbf{Demostración del estimador MMSE.}
+    \begin{itemize}
+        \item \textbf{Anulación del término cruzado:} Aplicando la ley de la esperanza iterada (o esperanza total), $\mathbb{E}[\cdot] = \mathbb{E}_Y[\mathbb{E}_{X \mid Y}[\cdot \mid Y]]$:
+        \begin{align*}
+            \mathbb{E}\big[(X - \mu(Y))^T \Delta(Y)\big]
+            &= \mathbb{E}_Y\Big[\mathbb{E}_{X \mid Y}\big[(X - \mu(Y))^T \Delta(Y) \mid Y\big]\Big] \\
+            &= \mathbb{E}_Y\Big[\mathbb{E}_{X \mid Y}\big[X^T \Delta(Y) - \mu(Y)^T \Delta(Y) \mid Y\big]\Big].
+        \end{align*}
+        Como $\mu(Y)$ y $\Delta(Y)$ son funciones determinísticas de $Y$, al condicionar en $Y$ salen fuera de la esperanza interna:
+        \[
+            \mathbb{E}_Y\Big[\big(\mathbb{E}[X^T \mid Y] - \mu(Y)^T\big)\Delta(Y)\Big]
+            = \mathbb{E}_Y\Big[\big(\mu(Y)^T - \mu(Y)^T\big)\Delta(Y)\Big] = 0.
+        \]
+        Por lo tanto, el término cruzado $2\,\mathbb{E}\big[(X - \mu(Y))^T \Delta(Y)\big]$ es idénticamente nulo.
+
+        \item \textbf{Conclusión:} Al anularse el término cruzado, el error cuadrático medio queda:
+        \[
+            \mathrm{MSE}(\hat{X}) = \mathbb{E}\big[\|X - \mu(Y)\|^2\big] + \mathbb{E}\big[\|\mu(Y) - \hat{X}(Y)\|^2\big].
+        \]
+        El primer término no depende del estimador $\hat{X}(Y)$, mientras que el segundo es siempre mayor o igual a cero ($\mathbb{E}[\|\mu(Y) - \hat{X}(Y)\|^2] \ge 0$). En consecuencia, minimizar $\mathrm{MSE}(\hat{X})$ equivale a minimizar el segundo término, cuyo mínimo absoluto es $0$ y se alcanza únicamente cuando $\hat{X}(Y) = \mu(Y) = \mathbb{E}[X \mid Y]$.
+    \end{itemize}
+
+    % Solución 2
+    \item \textbf{Estimador LMMSE general y relación con el caso Gaussiano.}
+    \begin{itemize}
+        \item \textbf{Sistema de ecuaciones para $A$ y $b$:} Planteando el principio de ortogonalidad $\mathbb{E}[(AY+b)^T(X - AY - b)] = 0$ y usando que un escalar coincide con su traza ($\mathrm{tr}(ABC) = \mathrm{tr}(BCA)$), se desarrolla:
+        \[
+            \mathrm{tr}\Big[A^T\big(R_{XY} - A R_Y - b \mu_Y^T\big)\Big] + b^T\big(\mu_X - A \mu_Y - b\big) = 0.
+        \]
+        Para que esto se cumpla, $A$ y $b$ deben satisfacer el sistema:
+        \[
+            \begin{cases}
+                A R_Y + b \mu_Y^T = R_{XY}, \\
+                A \mu_Y + b = \mu_X,
+            \end{cases}
+        \]
+        cuya solución es $A = C_{XY} C_Y^{-1}$ y $b = \mu_X - C_{XY} C_Y^{-1} \mu_Y$.
+
+        \item \textbf{Insesgamiento:} Tomando esperanza en $\hat{X}_{\mathrm{LMMSE}} = \mu_X + C_{XY} C_Y^{-1}(Y - \mu_Y)$ y aplicando linealidad:
+        \[
+            \mathbb{E}[\hat{X}_{\mathrm{LMMSE}}] = \mu_X + C_{XY} C_Y^{-1}(\mathbb{E}[Y] - \mu_Y) = \mu_X + C_{XY} C_Y^{-1}(\mu_Y - \mu_Y) = \mu_X = \mathbb{E}[X].
+        \]
+
+        \item \textbf{Igualdad con el MMSE:} Se cumple $\hat{X}_{\mathrm{LMMSE}} = \hat{X}_{\mathrm{MMSE}}$ cuando $X$ e $Y$ son \textbf{vectores conjuntamente gaussianos}. En ese caso, la distribución condicional $X \mid Y$ también es gaussiana y su media condicional $\mathbb{E}[X \mid Y] = \mu_X + C_{XY} C_Y^{-1}(Y - \mu_Y)$ es una función afín de $Y$, por lo que el óptimo irrestricto (MMSE) coincide con el óptimo lineal (LMMSE).
+    \end{itemize}
+
+    % Solución 3
+    \item \textbf{Suavizado, filtrado y predicción en ventana fija.}
+    \begin{itemize}
+        \item \textbf{Suavizado no causal y variante en el tiempo:} Es \textit{no causal} porque para estimar $X(n)$ con $0 \le n < M$ utiliza observaciones futuras $\{y(n+1), \dots, y(M)\}$. Es \textit{variante en el tiempo} porque, aunque $R_Y$ no depende de $n$, el vector de correlación cruzada
+        \[
+            R_{X_n Y} = \big[R_{XY}(-n),\, R_{XY}(-n+1),\, \dots,\, R_{XY}(M-n)\big]
+        \]
+        sí depende explícitamente del instante $n$. Por ello, los pesos $k_n = R_{X_n Y} R_Y^{-1}$ cambian con $n$.
+
+        \item \textbf{Estacionariedad del error $E(n)$:}
+        En el \textbf{suavizado}, $E(n)$ \textbf{no es ESA}, ya que su varianza $\mathbb{V}[E(n)] = \sigma_X^2 - R_{X_n Y} R_Y^{-1} R_{X_n Y}^T$ depende de $n$ (suele ser menor en el centro de la ventana y mayor en los extremos).
+        En el \textbf{filtrado}, como la ventana se desplaza con $n$, el vector $R_{X_n Y} = R_{XY}$ no depende de $n$ y el filtro $w$ es LTI. Por lo tanto, $E(n) = X(n) - (w * Y)(n)$ resulta de aplicar operaciones LTI a procesos CESA, de modo que $E(n)$ \textbf{sí es ESA} (con media nula y varianza constante $\sigma_X^2 - R_{XY} R_Y^{-1} R_{XY}^T$).
+
+        \item \textbf{Reducción de incertidumbre:} Como la matriz de autocorrelación $R_Y$ es simétrica y definida positiva ($R_Y > 0$), su inversa $R_Y^{-1}$ también es definida positiva. En consecuencia, la forma cuadrática $R_{X_n Y} R_Y^{-1} R_{X_n Y}^T \ge 0$ para todo $n$ (y estrictamente positiva si $R_{X_n Y} \neq 0$). Luego:
+        \[
+            \mathbb{V}[E(n)] = \sigma_X^2 - R_{X_n Y} R_Y^{-1} R_{X_n Y}^T \le \sigma_X^2.
+        \]
+    \end{itemize}
+
+    % Solución 4
+    \item \textbf{Predicción lineal a $k$ pasos.}
+    \begin{itemize}
+        \item \textbf{Matriz y vector de diseño:} Agrupando las observaciones en $X = [X(n-M), \dots, X(n)]^T$, la matriz $R_X = \mathbb{E}[X X^T] \in \mathbb{R}^{(M+1)\times(M+1)}$ es Toeplitz simétrica con elementos $(R_X)_{ij} = R_X(i-j)$. El vector fila de correlación cruzada es:
+        \[
+            V(k) = R_{X_{n+k} X} = \mathbb{E}[X(n+k) X^T] = \big[R_X(-M-k), \dots, R_X(-k)\big] = \big[R_X(M+k), \dots, R_X(k)\big],
+        \]
+        donde se usó que $R_X(\tau)$ es par.
+
+        \item \textbf{Implementación como filtro FIR LTI:} Dado que ni $R_X$ ni $V(k)$ dependen de $n$, el vector de pesos $w = R_X^{-1} V(k)^T$ es constante en el tiempo (solo depende del horizonte $k$). Así, $\hat{X}(n+k) = w^T X = \sum_{s=0}^{M} w(s) X(n-s) = (w * X)(n)$, que corresponde a un filtro FIR LTI causal.
+
+        \item \textbf{Caso $\mathrm{AR}(1)$ ($M=0$, $k=1$):} Queremos $\hat{X}(n+1) = w^* X(n)$. De las ecuaciones normales, $w^* = R_X(1)/R_X(0)$. Multiplicando $X(n+1) = 0{,}8\,X(n) + W(n+1)$ por $X(n)$ y tomando esperanza:
+        \[
+            R_X(1) = 0{,}8\,R_X(0) + \underbrace{\mathbb{E}[W(n+1)X(n)]}_{0 \text{ (causalidad y ruido blanco)}} = 0{,}8\,R_X(0).
+        \]
+        Por lo tanto, el coeficiente óptimo es $w^* = 0{,}8$.
+    \end{itemize}
+
+    % Solución 5
+    \item \textbf{Función costo de Wiener y optimización iterativa.}
+    \begin{itemize}
+        \item \textbf{Gradiente y condición de optimalidad:} Derivando $J(w) = \sigma_X^2 - R_{XY} w - w^T R_{YX} + w^T R_Y w$ respecto del vector $w$ (recordando que $R_{YX} = R_{XY}^T$ y $R_Y = R_Y^T$):
+        \[
+            \nabla J(w) = -2 R_{XY}^T + 2 R_Y w = 2\big(R_Y w - R_{XY}^T\big).
+        \]
+        Igualando a cero: $\nabla J(w) = 0 \iff R_Y w = R_{XY}^T \iff w = R_Y^{-1} R_{XY}^T = w_{\mathrm{LMMSE}}$.
+
+        \item \textbf{Unicidad del mínimo y costo óptimo:} La matriz Hessiana de $J(w)$ es $\nabla^2 J(w) = 2 R_Y$, que es definida positiva; por ende, $J(w)$ es estrictamente convexa y su único punto estacionario $w_{\mathrm{LMMSE}}$ es el mínimo global. Reemplazando $w_{\mathrm{LMMSE}} = R_Y^{-1} R_{XY}^T$ en $J(w)$:
+        \[
+            J_{\mathrm{Wiener}} = \sigma_X^2 - R_{XY} R_Y^{-1} R_{XY}^T - R_{XY} R_Y^{-1} R_{XY}^T + R_{XY} R_Y^{-1} R_Y R_Y^{-1} R_{XY}^T = \sigma_X^2 - R_{XY} R_Y^{-1} R_{XY}^T.
+        \]
+
+        \item \textbf{Término de corrección:} Usando las definiciones $R_Y = \mathbb{E}[Y Y^T]$ y $R_{XY}^T = \mathbb{E}[Y X(n)]$:
+        \[
+            R_Y w_n - R_{XY}^T = \mathbb{E}[Y Y^T] w_n - \mathbb{E}[Y X(n)] = \mathbb{E}\big[Y (Y^T w_n - X(n))\big] = \mathbb{E}\big[Y (w_n^T Y - X(n))\big] = \mathbb{E}[Y E(n)].
+        \]
+    \end{itemize}
+
+    % Solución 6
+    \item \textbf{Convergencia y error en exceso del algoritmo LMS.}
+    \begin{itemize}
+        \item \textbf{Error en exceso $J_{\mathrm{ex}}(n) > 0$:} Como el LMS reemplaza el gradiente exacto por una estimación instantánea ruidosa, el vector de pesos $w_n$ es aleatorio y, aun tras converger en media a $w^*$, continúa oscilando alrededor del óptimo ($\epsilon_n = w_n - w^* \neq 0$). Al evaluar el costo cuadrático medio en $w_n$, resulta $J(w_n) = J_{\mathrm{Wiener}} + J_{\mathrm{ex}}(n)$, donde el error en exceso satisface $\lambda_{\min}(R_Y)\,\mathbb{E}[\|\epsilon_n\|^2] \le J_{\mathrm{ex}}(n) \le \lambda_{\max}(R_Y)\,\mathbb{E}[\|\epsilon_n\|^2]$, siendo estrictamente positivo mientras persista varianza en $\epsilon_n$.
+
+        \item \textbf{Condición sobre $\mu$ y estimación práctica:} Una condición suficiente para la convergencia en media es:
+        \[
+            0 < \mu < \frac{2}{\mathrm{tr}(R_Y)}.
+        \]
+        Cuando $R_Y$ es desconocida, se aprovecha que $\mathrm{tr}(R_Y) = (M+1) R_Y(0) = (M+1)\mathbb{E}[|Y(n)|^2]$, lo cual puede aproximarse mediante la energía contenida en la ventana de observación $\sum_{l=0}^{M} |y(n-l)|^2$, obteniendo la regla práctica:
+        \[
+            0 < \mu < \frac{2}{\sum_{l=0}^{M} |y(n-l)|^2}.
+        \]
+
+        \item \textbf{Relación de compromiso (\textit{trade-off}):} Un $\mu$ \textbf{grande} acelera la convergencia inicial y mejora la capacidad de seguir cambios en procesos no estacionarios, pero incrementa las fluctuaciones en régimen permanente ($J_{\mathrm{ex}}$ mayor) y acerca el algoritmo al límite de inestabilidad. Un $\mu$ \textbf{pequeño} reduce el error en exceso acercando el costo a $J_{\mathrm{Wiener}}$, pero hace que la convergencia sea más lenta.
+    \end{itemize}
+
+    % Solución 7
+    \item \textbf{Algoritmo LMS normalizado (NLMS).}
+    \begin{itemize}
+        \item \textbf{Problema de variaciones en $\|y(n)\|$:} Como el paso efectivo de actualización es proporcional a $\|y(n)\|^2$, si la norma de $y(n)$ crece bruscamente puede violarse la condición de estabilidad y el algoritmo diverge; por el contrario, si $\|y(n)\|$ se vuelve muy pequeña, la adaptación se estanca y converge con extrema lentitud.
+
+        \item \textbf{Ecuación de actualización y regularización:} El algoritmo NLMS normaliza el término de corrección dividiendo por la energía instantánea $\|y(n)\|^2$:
+        \[
+            w_{n+1} = w_n + \mu\,\frac{y(n)}{\|y(n)\|^2 + \lambda}\,e(n)
+        \]
+        (con $e(n) = x(n) - w_n^T y(n)$). La constante de regularización $\lambda > 0$ evita divisiones por cero o amplificaciones numéricas excesivas del ruido cuando $\|y(n)\| \approx 0$.
+    \end{itemize}
+
+    % Solución 8
+    \item \textbf{Cancelación adaptativa de ruido.}
+    \begin{itemize}
+        \item \textbf{Estructura del cancelador:} El filtro adaptativo LMS recibe como entrada el vector de muestras de referencia $u(n)$ y produce una salida $\hat{W}(n) = w_n^T u(n)$ que estima la componente de ruido. La señal deseada es la señal contaminada $Y(n) = X(n) + W(n)$. La señal de error $e(n) = Y(n) - \hat{W}(n)$ realimenta al LMS y constituye, a su vez, la \textbf{salida útil} del cancelador ($\hat{X}(n) = e(n)$).
+
+        \item \textbf{Equivalencia de criterios:} Desarrollando la potencia del error $e(n) = X(n) + (W(n) - \hat{W}(n))$:
+        \[
+            \mathbb{E}\big[e(n)^2\big] = \mathbb{E}\big[X(n)^2\big] + \mathbb{E}\big[(W(n) - \hat{W}(n))^2\big] + 2\,\mathbb{E}\big[X(n)(W(n) - \hat{W}(n))\big].
+        \]
+        Como $X(n)$ es de media nula y está descorrelacionada tanto con $W(n)$ como con $U(n)$ (y por ende con $\hat{W}(n)$), el término cruzado se anula: $\mathbb{E}[X(n)(W(n) - \hat{W}(n))] = 0$. Queda entonces:
+        \[
+            \mathbb{E}\big[e(n)^2\big] = \sigma_X^2 + \mathbb{E}\big[(W(n) - \hat{W}(n))^2\big].
+        \]
+        Como $\sigma_X^2$ no depende de los pesos del filtro, minimizar $\mathbb{E}[e(n)^2]$ equivale a minimizar $\mathbb{E}[(W(n) - \hat{W}(n))^2]$. Finalmente, observando que $X(n) - e(n) = \hat{W}(n) - W(n)$, resulta $\mathbb{E}[(X(n) - e(n))^2] = \mathbb{E}[(W(n) - \hat{W}(n))^2]$, por lo que $e(n)$ es el mejor estimador MSE de $X(n)$.
+    \end{itemize}
+
+    % Solución 9
+    \item \textbf{Identificación de sistemas vs. ecualización de canales con LMS.}
+    \begin{itemize}
+        \item \textbf{Comparación de esquemas:}
+        \begin{itemize}
+            \item \textit{Identificación de canal:} La entrada al filtro LMS es la secuencia conocida $x(n)$; la señal deseada es la salida del canal $d(n) = y(n)$; la salida del filtro es $\hat{y}(n)$ y el error es $e(n) = y(n) - \hat{y}(n)$. Al minimizar $\mathbb{E}[e(n)^2]$, los pesos $w$ convergen a la respuesta impulsiva del canal $h$.
+            \item \textit{Ecualización de canal:} La entrada al filtro LMS es la salida distorsionada del canal $y(n)$; la señal deseada es la secuencia transmitida $d(n) = x(n)$ (o retardada $x(n-D)$); la salida del filtro es $\hat{x}(n)$ y el error es $e(n) = x(n) - \hat{x}(n)$. Al minimizar $\mathbb{E}[e(n)^2]$, el filtro $w$ aprende a invertir la distorsión del canal ($h * w \approx \delta$).
+        \end{itemize}
+
+        \item \textbf{Canal lentamente variante en el tiempo:} Al actualizarse muestra a muestra sin requerir estadísticas fijas a priori, el LMS es capaz de \textit{seguir} (\textit{trackear}) las variaciones lentas de $h(n)$ en ambos esquemas. Para ello, el parámetro $\mu$ no debe ser demasiado pequeño (para que la velocidad de adaptación supere la velocidad de variación del canal), pero tampoco tan grande como para comprometer la estabilidad o generar un error en exceso excesivo.
+    \end{itemize}
+
+    % Solución 10
+    \item \textbf{Estimación lineal en un modelo de medición matricial.}
+    \begin{itemize}
+        \item \textbf{Cálculo de $R_{XY}$ y $R_Y$:} Como $X$ y $W$ son de media nula e independientes ($\mathbb{E}[X W^T] = 0$ y $\mathbb{E}[W X^T] = 0$) y $H$ es determinística:
+        \begin{align*}
+            R_{XY} &= \mathbb{E}[X Y^T] = \mathbb{E}\big[X (H X + W)^T\big] = \mathbb{E}[X X^T] H^T + \mathbb{E}[X W^T] = R_X H^T, \\
+            R_Y &= \mathbb{E}[Y Y^T] = \mathbb{E}\big[(H X + W)(H X + W)^T\big] = H \mathbb{E}[X X^T] H^T + \mathbb{E}[W W^T] = H R_X H^T + \sigma_W^2 I.
+        \end{align*}
+
+        \item \textbf{Estimador MMSE y coincidencia con LMMSE:} Como $X$ e $Y$ tienen media nula, el estimador LMMSE es:
+        \[
+            \hat{X}_{\mathrm{LMMSE}} = R_{XY} R_Y^{-1} Y = R_X H^T \big(H R_X H^T + \sigma_W^2 I\big)^{-1} Y.
+        \]
+        Dado que $X$ y $W$ son vectores gaussianos independientes e $Y = HX + W$ es una transformación lineal de ambos, el vector conjunto $[X^T,\, Y^T]^T$ es \textbf{conjuntamente gaussiano}. Por lo tanto, la esperanza condicional $\mathbb{E}[X \mid Y]$ es lineal en $Y$, lo que garantiza que $\hat{X}_{\mathrm{MMSE}} = \hat{X}_{\mathrm{LMMSE}}$.
+    \end{itemize}
+
+\end{enumerate}
+
+\end{document}

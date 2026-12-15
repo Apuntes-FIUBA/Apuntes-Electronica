@@ -1,0 +1,1195 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[spanish, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont{tt}{Noto Sans Mono}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\definecolor{accent}{RGB}{20,65,120}
+\definecolor{codebg}{RGB}{248,249,250}
+\definecolor{codekw}{RGB}{0,70,140}
+\definecolor{codecm}{RGB}{85,105,85}
+\definecolor{codestr}{RGB}{150,40,40}
+
+\lstset{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecm}\itshape,
+  stringstyle=\color{codestr},
+  frame=single,
+  rulecolor=\color{black!20},
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  tabsize=4
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent
+}
+
+\title{\textbf{Procesos Estocásticos -- Guía 4: Estimación}\\[4pt]
+\large Resolución completa de ejercicios teóricos y de simulación}
+\author{Facultad de Ingeniería -- Universidad de Buenos Aires (FIUBA)}
+\date{Segundo cuatrimestre}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+% =========================================================================
+\section{Ejercicio 1.1}
+\textbf{Enunciado:} Considere la medición $Y = XU$ donde $X$ y $U$ son variables aleatorias independientes. $X$ es una variable aleatoria Rayleigh y $U$ es uniforme en $(0,1)$.
+\begin{enumerate}
+  \item Halle el mejor estimador lineal en sentido MSE de $X$ dado $Y$.
+  \item Calcule la varianza del error de estimación.
+\end{enumerate}
+
+\subsection*{Paso 1: Momentos de $X$ y $U$}
+Como no se especifica el parámetro de escala de la distribución Rayleigh, consideramos $X \sim \text{Rayleigh}(\sigma)$ con $\sigma > 0$ (para el caso estándar basta evaluar en $\sigma = 1$).
+\begin{itemize}
+  \item \textbf{Variable $X \sim \text{Rayleigh}(\sigma)$:} su función de densidad es $f_X(x) = \frac{x}{\sigma^2}e^{-x^2/(2\sigma^2)}$ para $x \ge 0$. Sus momentos de primer y segundo orden son:
+  \[
+    \mu_X = \mathbb{E}[X] = \sigma\sqrt{\frac{\pi}{2}}, \qquad
+    \mathbb{E}[X^2] = 2\sigma^2.
+  \]
+  De aquí obtenemos su varianza:
+  \[
+    C_X = \operatorname{Var}(X) = \mathbb{E}[X^2] - \mu_X^2 = 2\sigma^2 - \frac{\pi}{2}\sigma^2 = \frac{4 - \pi}{2}\sigma^2.
+  \]
+  \item \textbf{Variable $U \sim \mathcal{U}(0,1)$:}
+  \[
+    \mu_U = \mathbb{E}[U] = \frac{1}{2}, \qquad
+    \mathbb{E}[U^2] = \int_0^1 u^2\,du = \frac{1}{3}.
+  \]
+\end{itemize}
+
+\subsection*{Paso 2: Estadísticas de $Y = XU$ y covarianza cruzada}
+Usamos la independencia entre $X$ y $U$ para factorizar las esperanzas de productos:
+\begin{itemize}
+  \item \textbf{Media de $Y$:}
+  \[
+    \mu_Y = \mathbb{E}[XU] = \mathbb{E}[X]\mathbb{E}[U] = \frac{1}{2}\mu_X = \frac{\sigma}{2}\sqrt{\frac{\pi}{2}}.
+  \]
+  \item \textbf{Segundo momento y varianza de $Y$:}
+  \[
+    \mathbb{E}[Y^2] = \mathbb{E}[X^2 U^2] = \mathbb{E}[X^2]\mathbb{E}[U^2] = 2\sigma^2 \cdot \frac{1}{3} = \frac{2}{3}\sigma^2.
+  \]
+  \[
+    C_Y = \operatorname{Var}(Y) = \mathbb{E}[Y^2] - \mu_Y^2 = \frac{2}{3}\sigma^2 - \frac{\pi}{8}\sigma^2 = \frac{16 - 3\pi}{24}\sigma^2.
+  \]
+  \item \textbf{Correlación y covarianza cruzada entre $X$ e $Y$:}
+  \[
+    R_{XY} = \mathbb{E}[XY] = \mathbb{E}[X^2 U] = \mathbb{E}[X^2]\mathbb{E}[U] = 2\sigma^2 \cdot \frac{1}{2} = \sigma^2.
+  \]
+  \[
+    C_{XY} = R_{XY} - \mu_X\mu_Y = \sigma^2 - \frac{1}{2}\mu_X^2 = \sigma^2 - \frac{\pi}{4}\sigma^2 = \frac{4 - \pi}{4}\sigma^2.
+  \]
+\end{itemize}
+
+\subsection*{1. Mejor estimador lineal en sentido MSE (LMMSE)}
+Como las medias $\mu_X$ y $\mu_Y$ son distintas de cero, el estimador lineal óptimo tiene forma afín:
+\[
+  \hat{X}_{\text{lmmse}} = \mu_X + \frac{C_{XY}}{C_Y}(Y - \mu_Y) = AY + b.
+\]
+\begin{itemize}
+  \item \textbf{Cálculo de la pendiente $A$:}
+  \[
+    A = \frac{C_{XY}}{C_Y} = \frac{\frac{4 - \pi}{4}\sigma^2}{\frac{16 - 3\pi}{24}\sigma^2} = \frac{6(4 - \pi)}{16 - 3\pi} \approx 0{,}7833.
+  \]
+  Notar que el factor $\sigma^2$ se simplifica, por lo que $A$ no depende de $\sigma$.
+  \item \textbf{Cálculo del término independiente $b$:} usando $\mu_Y = \frac{1}{2}\mu_X$,
+  \[
+    b = \mu_X - A\mu_Y = \mu_X\left(1 - \frac{A}{2}\right) = \mu_X\left(1 - \frac{3(4 - \pi)}{16 - 3\pi}\right) = \mu_X\left(\frac{4}{16 - 3\pi}\right).
+  \]
+  Reemplazando $\mu_X = \sigma\sqrt{\frac{\pi}{2}}$:
+  \[
+    b = \frac{4}{16 - 3\pi}\sigma\sqrt{\frac{\pi}{2}} = \frac{2\sqrt{2\pi}}{16 - 3\pi}\sigma \approx 0{,}7624\,\sigma.
+  \]
+  \item \textbf{Resultado final:}
+  \[
+    \hat{X}_{\text{lmmse}} = \frac{6(4 - \pi)}{16 - 3\pi}Y + \frac{2\sqrt{2\pi}}{16 - 3\pi}\sigma.
+  \]
+\end{itemize}
+
+\subsection*{2. Varianza del error de estimación}
+Sea $E = X - \hat{X}_{\text{lmmse}}$. Como el estimador LMMSE es insesgado ($\mathbb{E}[E] = 0$), su varianza coincide con el MMSE:
+\begin{itemize}
+  \item \textbf{Fórmula general:} $\operatorname{Var}(E) = C_X - \dfrac{C_{XY}^2}{C_Y}$.
+  \item \textbf{Sustitución:}
+  \[
+    \operatorname{Var}(E) = \frac{4 - \pi}{2}\sigma^2 - \frac{\left(\frac{4 - \pi}{4}\sigma^2\right)^2}{\frac{16 - 3\pi}{24}\sigma^2} = \frac{4 - \pi}{2}\sigma^2 - \frac{3(4 - \pi)^2}{2(16 - 3\pi)}\sigma^2.
+  \]
+  \item \textbf{Simplificación:} sacando factor común $\frac{4 - \pi}{2}\sigma^2$,
+  \[
+    \operatorname{Var}(E) = \frac{4 - \pi}{2}\sigma^2\left(1 - \frac{3(4 - \pi)}{16 - 3\pi}\right) = \frac{4 - \pi}{2}\sigma^2\left(\frac{4}{16 - 3\pi}\right) = \frac{2(4 - \pi)}{16 - 3\pi}\sigma^2 \approx 0{,}2611\,\sigma^2.
+  \]
+\end{itemize}
+
+% =========================================================================
+\section{Ejercicio 1.2}
+\textbf{Enunciado:} Sea $X(n)$ un proceso estacionario con autocorrelación $R(k)$. Se observan $X(n-2)$, $X(n-1)$, $X(n+1)$, $X(n+2)$ y se quiere estimar $X(n)$. Encuentre el mejor estimador lineal en sentido MSE.
+
+\subsection*{Paso 1: Planteo del estimador}
+Asumimos media nula ($\mu_X = 0$), ya que el enunciado solo provee $R(k)$. Agrupamos las observaciones en un vector columna:
+\[
+  \mathbf{Y} = \begin{bmatrix} X(n-2) \\ X(n-1) \\ X(n+1) \\ X(n+2) \end{bmatrix}, \qquad
+  \mathbf{w} = \begin{bmatrix} a_1 \\ a_2 \\ a_3 \\ a_4 \end{bmatrix}.
+\]
+El estimador lineal tiene la forma:
+\[
+  \hat{X}(n) = \mathbf{w}^T \mathbf{Y} = a_1 X(n-2) + a_2 X(n-1) + a_3 X(n+1) + a_4 X(n+2).
+\]
+
+\subsection*{Paso 2: Ecuaciones normales}
+Por el principio de ortogonalidad, $\mathbb{E}[\mathbf{Y}(X(n) - \hat{X}(n))] = \mathbf{0}$, lo que conduce al sistema $R_{\mathbf{Y}} \mathbf{w} = R_{X_n \mathbf{Y}}^T$.
+\begin{itemize}
+  \item \textbf{Matriz de autocorrelación $R_{\mathbf{Y}} = \mathbb{E}[\mathbf{Y}\mathbf{Y}^T]$:} usamos la estacionariedad y la paridad $R(-k) = R(k)$ evaluando la distancia entre índices:
+  \[
+    R_{\mathbf{Y}} = \begin{bmatrix}
+      R(0) & R(1) & R(3) & R(4) \\
+      R(1) & R(0) & R(2) & R(3) \\
+      R(3) & R(2) & R(0) & R(1) \\
+      R(4) & R(3) & R(1) & R(0)
+    \end{bmatrix}.
+  \]
+  \item \textbf{Vector de correlación cruzada $R_{X_n \mathbf{Y}}^T = \mathbb{E}[\mathbf{Y} X(n)]$:}
+  \[
+    R_{X_n \mathbf{Y}}^T = \begin{bmatrix}
+      \mathbb{E}[X(n-2)X(n)] \\ \mathbb{E}[X(n-1)X(n)] \\ \mathbb{E}[X(n+1)X(n)] \\ \mathbb{E}[X(n+2)X(n)]
+    \end{bmatrix} = \begin{bmatrix} R(2) \\ R(1) \\ R(1) \\ R(2) \end{bmatrix}.
+  \]
+\end{itemize}
+
+\subsection*{Paso 3: Reducción por simetría y solución}
+\begin{itemize}
+  \item Las observaciones están ubicadas de forma simétrica respecto de $n$ (a distancias $\pm 1$ y $\pm 2$). Tanto $R_{\mathbf{Y}}$ como $R_{X_n \mathbf{Y}}^T$ son invariantes al invertir el orden de las filas y columnas.
+  \item Asumiendo $R_{\mathbf{Y}}$ inversible, la solución única hereda esa simetría:
+  \[
+    a_1 = a_4 = \alpha, \qquad a_2 = a_3 = \beta.
+  \]
+  \item Al sustituir en el sistema de $4 \times 4$, las dos últimas ecuaciones resultan idénticas a las dos primeras, quedando un sistema de $2 \times 2$:
+  \[
+    \begin{cases}
+      (R(0) + R(4))\alpha + (R(1) + R(3))\beta = R(2), \\
+      (R(1) + R(3))\alpha + (R(0) + R(2))\beta = R(1).
+    \end{cases}
+  \]
+  \item Definimos el determinante del sistema:
+  \[
+    \Delta = \big(R(0) + R(4)\big)\big(R(0) + R(2)\big) - \big(R(1) + R(3)\big)^2.
+  \]
+  \item Despejando por regla de Cramer:
+  \[
+    \alpha = \frac{R(2)\big(R(0) + R(2)\big) - R(1)\big(R(1) + R(3)\big)}{\Delta}, \qquad
+    \beta = \frac{R(1)\big(R(0) + R(4)\big) - R(2)\big(R(1) + R(3)\big)}{\Delta}.
+  \]
+  \item \textbf{Estimador óptimo:}
+  \[
+    \hat{X}(n) = \alpha\big(X(n-2) + X(n+2)\big) + \beta\big(X(n-1) + X(n+1)\big).
+  \]
+  \item \textbf{Nota si $\mu_X \neq 0$:} se reemplaza cada $R(k)$ por $C(k) = R(k) - \mu_X^2$ y se centra el estimador:
+  \[
+    \hat{X}(n) = \mu_X + \alpha\big(X(n-2) + X(n+2) - 2\mu_X\big) + \beta\big(X(n-1) + X(n+1) - 2\mu_X\big).
+  \]
+\end{itemize}
+
+% =========================================================================
+\section{Ejercicio 1.3}
+\textbf{Enunciado:} Considere un proceso ESA en tiempo continuo $Y(t)$ de media nula y autocorrelación $R_Y(\tau) = e^{-|\tau|}$.
+\begin{enumerate}
+  \item Halle el mejor estimador lineal en el sentido MSE de $X = \int_0^1 Y(t)\,dt$ utilizando las muestras $Y(0)$ y $Y(1)$ de $Y$.
+  \item Halle la varianza del error de estimación.
+\end{enumerate}
+
+\subsection*{1. Mejor estimador lineal en sentido MSE}
+\begin{itemize}
+  \item \textbf{Paso 1 (Medias):} Como $\mathbb{E}[Y(t)] = 0$, intercambiamos esperanza e integral:
+  \[
+    \mu_X = \mathbb{E}\left[\int_0^1 Y(t)\,dt\right] = \int_0^1 \mathbb{E}[Y(t)]\,dt = 0.
+  \]
+  Al ser nulas todas las medias, el estimador es $\hat{X}_{\text{lmmse}} = a_0 Y(0) + a_1 Y(1) = \mathbf{w}^T \mathbf{Y}$, con $\mathbf{Y} = [Y(0),\, Y(1)]^T$.
+  \item \textbf{Paso 2 (Matriz $R_{\mathbf{Y}}$):}
+  \[
+    R_{\mathbf{Y}} = \mathbb{E}[\mathbf{Y}\mathbf{Y}^T] = \begin{bmatrix} R_Y(0) & R_Y(1) \\ R_Y(-1) & R_Y(0) \end{bmatrix} = \begin{bmatrix} 1 & e^{-1} \\ e^{-1} & 1 \end{bmatrix}.
+  \]
+  \item \textbf{Paso 3 (Vector $R_{X\mathbf{Y}}$):} calculamos cada correlación cruzada ingresando la esperanza en la integral:
+  \[
+    \mathbb{E}[X Y(0)] = \int_0^1 \mathbb{E}[Y(t)Y(0)]\,dt = \int_0^1 e^{-t}\,dt = \Big[-e^{-t}\Big]_0^1 = 1 - e^{-1}.
+  \]
+  \[
+    \mathbb{E}[X Y(1)] = \int_0^1 \mathbb{E}[Y(t)Y(1)]\,dt = \int_0^1 e^{-(1-t)}\,dt = e^{-1}\Big[e^t\Big]_0^1 = 1 - e^{-1}.
+  \]
+  \item \textbf{Paso 4 (Resolución del sistema $R_{\mathbf{Y}}\mathbf{w} = R_{X\mathbf{Y}}^T$):}
+  \[
+    \begin{bmatrix} 1 & e^{-1} \\ e^{-1} & 1 \end{bmatrix} \begin{bmatrix} a_0 \\ a_1 \end{bmatrix} = \begin{bmatrix} 1 - e^{-1} \\ 1 - e^{-1} \end{bmatrix}.
+  \]
+  Por simetría resulta $a_0 = a_1 = a$, luego $(1 + e^{-1})a = 1 - e^{-1}$, de donde:
+  \[
+    a = \frac{1 - e^{-1}}{1 + e^{-1}} = \frac{e - 1}{e + 1} \approx 0{,}4621 \implies \hat{X}_{\text{lmmse}} = \frac{e - 1}{e + 1}\big(Y(0) + Y(1)\big).
+  \]
+\end{itemize}
+
+\subsection*{2. Varianza del error de estimación}
+\begin{itemize}
+  \item \textbf{Paso 1 (Varianza de $X$):} expresamos $\mathbb{E}[X^2]$ como integral doble sobre $[0,1]^2$:
+  \[
+    \mathbb{E}[X^2] = \int_0^1 \int_0^1 \mathbb{E}[Y(t)Y(s)]\,ds\,dt = \int_0^1 \int_0^1 e^{-|t-s|}\,ds\,dt.
+  \]
+  Por simetría del integrando respecto de la diagonal $s = t$, integramos sobre el triángulo $0 \le s \le t \le 1$ (donde $|t-s| = t-s$) y multiplicamos por $2$:
+  \[
+    \mathbb{E}[X^2] = 2\int_0^1 \left(\int_0^t e^{-(t-s)}\,ds\right)dt = 2\int_0^1 e^{-t}\Big[e^s\Big]_0^t dt = 2\int_0^1 (1 - e^{-t})\,dt = 2\Big[t + e^{-t}\Big]_0^1 = 2e^{-1} \approx 0{,}7358.
+  \]
+  \item \textbf{Paso 2 (Reducción de varianza):}
+  \[
+    \mathbf{w}^T R_{X\mathbf{Y}}^T = 2 \cdot \frac{1 - e^{-1}}{1 + e^{-1}}(1 - e^{-1}) = \frac{2(1 - e^{-1})^2}{1 + e^{-1}}.
+  \]
+  \item \textbf{Paso 3 (Varianza del error):}
+  \[
+    \operatorname{Var}(E) = \mathbb{E}[X^2] - \mathbf{w}^T R_{X\mathbf{Y}}^T = 2e^{-1} - \frac{2(1 - e^{-1})^2}{1 + e^{-1}} = \frac{2\big(e^{-1} + e^{-2} - 1 + 2e^{-1} - e^{-2}\big)}{1 + e^{-1}} = \frac{2(3 - e)}{e + 1} \approx 0{,}1515.
+  \]
+\end{itemize}
+
+% =========================================================================
+\section{Ejercicio 1.4}
+\textbf{Enunciado:} Considere la medición ruidosa $Y = (1+V)X$ donde $X$ y $V$ son variables independientes y de media nula. Suponga que solo conoce la varianza del ruido $\sigma^2$. Halle el mejor estimador lineal en sentido MSE de $X$ dada $Y$. Demuestre que la varianza del error es menor a la varianza de $X$.
+
+\subsection*{Paso 1: Estadísticas de primer y segundo orden}
+Sea $\sigma_X^2 = \operatorname{Var}(X) = \mathbb{E}[X^2] > 0$ la varianza desconocida de $X$. Usando independencia y $\mathbb{E}[X] = \mathbb{E}[V] = 0$:
+\begin{itemize}
+  \item \textbf{Media de $Y$:} $\mu_Y = \mathbb{E}[1+V]\mathbb{E}[X] = (1 + 0)\cdot 0 = 0$.
+  \item \textbf{Covarianza cruzada:} $C_{XY} = \mathbb{E}[XY] = \mathbb{E}[(1+V)X^2] = \mathbb{E}[1+V]\mathbb{E}[X^2] = \sigma_X^2$.
+  \item \textbf{Varianza de $Y$:}
+  \[
+    C_Y = \mathbb{E}[Y^2] = \mathbb{E}[(1+V)^2]\mathbb{E}[X^2] = \big(1 + 2\mathbb{E}[V] + \mathbb{E}[V^2]\big)\sigma_X^2 = (1 + \sigma^2)\sigma_X^2.
+  \]
+\end{itemize}
+
+\subsection*{Paso 2: Estimador LMMSE}
+Al ser $\mu_X = \mu_Y = 0$, el término independiente es nulo y resulta:
+\[
+  \hat{X}_{\text{lmmse}} = \frac{C_{XY}}{C_Y}Y = \frac{\sigma_X^2}{(1 + \sigma^2)\sigma_X^2}Y = \frac{1}{1 + \sigma^2}Y.
+\]
+Notar que $\sigma_X^2$ se cancela, por lo que solo se necesita conocer $\sigma^2$.
+
+\subsection*{Paso 3: Varianza del error y demostración}
+\begin{itemize}
+  \item Calculamos $\operatorname{Var}(E) = C_X - \dfrac{C_{XY}^2}{C_Y}$:
+  \[
+    \operatorname{Var}(E) = \sigma_X^2 - \frac{(\sigma_X^2)^2}{(1 + \sigma^2)\sigma_X^2} = \sigma_X^2\left(1 - \frac{1}{1 + \sigma^2}\right) = \frac{\sigma^2}{1 + \sigma^2}\sigma_X^2.
+  \]
+  \item Como toda varianza cumple $\sigma^2 \ge 0$, se verifica $0 \le \dfrac{\sigma^2}{1 + \sigma^2} < 1$.
+  \item Multiplicando ambos miembros por $\sigma_X^2 > 0$, queda demostrado que:
+  \[
+    \operatorname{Var}(E) = \frac{\sigma^2}{1 + \sigma^2}\sigma_X^2 < \sigma_X^2 = \operatorname{Var}(X).
+  \]
+\end{itemize}
+
+% =========================================================================
+\section{Ejercicio 1.5}
+\textbf{Enunciado:} Considere el proceso $X(n) = S + W(n)$, donde $S$ es una variable aleatoria de media $\mu_S$ y varianza $\sigma_S^2$, y $W(n)$ es una secuencia de ruido blanco de varianza unitaria, descorrelacionado con $S$ para todo $n$.
+\begin{enumerate}
+  \item Si se observa $X(n)$ en una ventana de duración $N$, diseñe el estimador lineal de menor error cuadrático medio para estimar $S$.
+  \item Verifique que se cumple el principio de ortogonalidad entre el error de estimación y el espacio de observaciones.
+  \item Calcule el error cuadrático medio resultante.
+\end{enumerate}
+
+\subsection*{1. Diseño del estimador LMMSE}
+\begin{itemize}
+  \item \textbf{Paso 1 (Modelo vectorial):} indexando la ventana de $0$ a $N-1$,
+  \[
+    \mathbf{X} = \begin{bmatrix} X(0) \\ \vdots \\ X(N-1) \end{bmatrix} = S\mathbf{1} + \mathbf{W}, \qquad \mathbf{1} = \begin{bmatrix} 1 \\ \vdots \\ 1 \end{bmatrix} \in \mathbb{R}^N.
+  \]
+  \item \textbf{Paso 2 (Medias y covarianzas):} usando $\mathbb{E}[\mathbf{W}] = \mathbf{0}$, $\mathbb{E}[\mathbf{W}\mathbf{W}^T] = \mathbf{I}_N$ y $\operatorname{Cov}(S, W(k)) = 0$:
+  \[
+    \boldsymbol{\mu}_{\mathbf{X}} = \mu_S\mathbf{1}, \qquad
+    C_{S\mathbf{X}} = \mathbb{E}[(S-\mu_S)((S-\mu_S)\mathbf{1}+\mathbf{W})^T] = \sigma_S^2\mathbf{1}^T, \qquad
+    C_{\mathbf{X}} = \sigma_S^2\mathbf{1}\mathbf{1}^T + \mathbf{I}_N.
+  \]
+  \item \textbf{Paso 3 (Cálculo de pesos $\mathbf{w}$):} resolvemos $C_{\mathbf{X}}\mathbf{w} = C_{S\mathbf{X}}^T$. Por simetría, todas las muestras tienen el mismo peso: $\mathbf{w} = a\mathbf{1}$. Como $\mathbf{1}^T\mathbf{1} = N$:
+  \[
+    (\sigma_S^2\mathbf{1}\mathbf{1}^T + \mathbf{I}_N)(a\mathbf{1}) = a(N\sigma_S^2 + 1)\mathbf{1} = \sigma_S^2\mathbf{1} \implies a = \frac{\sigma_S^2}{N\sigma_S^2 + 1}.
+  \]
+  \item \textbf{Paso 4 (Estimador final):} aplicando $\hat{S}_{\text{lmmse}} = \mu_S + \mathbf{w}^T(\mathbf{X} - \boldsymbol{\mu}_{\mathbf{X}})$,
+  \[
+    \hat{S}_{\text{lmmse}} = \mu_S + \frac{\sigma_S^2}{N\sigma_S^2 + 1}\sum_{k=0}^{N-1}\big(X(k) - \mu_S\big) = \frac{\sigma_S^2}{N\sigma_S^2 + 1}\sum_{k=0}^{N-1}X(k) + \frac{1}{N\sigma_S^2 + 1}\mu_S.
+  \]
+\end{itemize}
+
+\subsection*{2. Verificación del principio de ortogonalidad}
+\begin{itemize}
+  \item \textbf{Paso 1 (Expresión del error):} sustituyendo $X(k) - \mu_S = (S - \mu_S) + W(k)$ en $E = S - \hat{S}_{\text{lmmse}}$,
+  \[
+    E = \left(1 - \frac{N\sigma_S^2}{N\sigma_S^2 + 1}\right)(S - \mu_S) - \frac{\sigma_S^2}{N\sigma_S^2 + 1}\sum_{k=0}^{N-1}W(k) = \frac{1}{N\sigma_S^2 + 1}(S - \mu_S) - \frac{\sigma_S^2}{N\sigma_S^2 + 1}\sum_{k=0}^{N-1}W(k).
+  \]
+  \item \textbf{Paso 2 (Ortogonalidad con constantes):}
+  \[
+    \mathbb{E}[E] = \frac{1}{N\sigma_S^2 + 1}\underbrace{\mathbb{E}[S-\mu_S]}_{0} - \frac{\sigma_S^2}{N\sigma_S^2 + 1}\sum_{k=0}^{N-1}\underbrace{\mathbb{E}[W(k)]}_{0} = 0.
+  \]
+  \item \textbf{Paso 3 (Ortogonalidad con cada observación $X(m)$):} para $m \in \{0,\dots,N-1\}$, escribimos $X(m) = \mu_S + (S-\mu_S) + W(m)$:
+  \[
+    \mathbb{E}[E\,X(m)] = \mu_S\underbrace{\mathbb{E}[E]}_{0} + \mathbb{E}[E(S-\mu_S)] + \mathbb{E}[E\,W(m)].
+  \]
+  Evaluamos cada término usando $\mathbb{E}[W(k)W(m)] = \delta(k-m)$ y la descorrelación entre $S$ y $W$:
+  \[
+    \mathbb{E}[E(S-\mu_S)] = \frac{\sigma_S^2}{N\sigma_S^2 + 1}, \qquad
+    \mathbb{E}[E\,W(m)] = -\frac{\sigma_S^2}{N\sigma_S^2 + 1}.
+  \]
+  Sumando ambos, $\mathbb{E}[E\,X(m)] = 0$ para todo $m$, verificando la ortogonalidad con todo el espacio afín de observaciones.
+\end{itemize}
+
+\subsection*{3. Error cuadrático medio resultante}
+\[
+  \text{MMSE} = C_S - \mathbf{w}^T C_{S\mathbf{X}}^T = \sigma_S^2 - \frac{\sigma_S^4}{N\sigma_S^2 + 1}(\mathbf{1}^T\mathbf{1}) = \sigma_S^2 - \frac{N\sigma_S^4}{N\sigma_S^2 + 1} = \frac{\sigma_S^2}{N\sigma_S^2 + 1}.
+\]
+
+% =========================================================================
+\section{Ejercicio 1.6}
+\textbf{Enunciado:} Considere $Y(n) = X(n) + 2X(n-1) + W(n)$, $n \in \mathbb{Z}$, donde $X(n)$ y $W(n)$ son ruidos blancos Gaussianos independientes de media nula y varianza unitaria.
+\begin{enumerate}
+  \item Halle la distribución del vector $\mathbf{Z} = [Y(n+1),\, Y(n),\, X(n)]^T$.
+  \item Halle el estimador de $X(n)$ en el sentido del MSE a partir de $\mathbf{Y} = [Y(n+1),\, Y(n)]^T$.
+  \item Halle el MSE mínimo.
+\end{enumerate}
+
+\subsection*{1. Distribución conjunta}
+\begin{itemize}
+  \item \textbf{Paso 1 (Gaussianidad):} expresamos $\mathbf{Z}$ como transformación lineal de variables Gaussianas independientes:
+  \[
+    \mathbf{Z} = \begin{bmatrix} Y(n+1) \\ Y(n) \\ X(n) \end{bmatrix} = \begin{bmatrix} 1 & 2 & 0 & 1 & 0 \\ 0 & 1 & 2 & 0 & 1 \\ 0 & 1 & 0 & 0 & 0 \end{bmatrix} \begin{bmatrix} X(n+1) \\ X(n) \\ X(n-1) \\ W(n+1) \\ W(n) \end{bmatrix}.
+  \]
+  Por lo tanto, $\mathbf{Z}$ tiene distribución Normal multivariada.
+  \item \textbf{Paso 2 (Vector de medias):} por linealidad, $\boldsymbol{\mu}_{\mathbf{Z}} = [0,\, 0,\, 0]^T$.
+  \item \textbf{Paso 3 (Matriz de covarianza $C_{\mathbf{Z}}$):} usando independencia entre muestras distintas y entre $X$ y $W$,
+  \begin{itemize}
+    \item $\operatorname{Var}(Y(n+1)) = \operatorname{Var}(Y(n)) = 1^2 + 2^2 + 1^2 = 6$, \quad $\operatorname{Var}(X(n)) = 1$.
+    \item $\operatorname{Cov}(Y(n+1), Y(n)) = \mathbb{E}[(2X(n))(X(n))] = 2$.
+    \item $\operatorname{Cov}(Y(n+1), X(n)) = 2\mathbb{E}[X^2(n)] = 2$, \quad $\operatorname{Cov}(Y(n), X(n)) = \mathbb{E}[X^2(n)] = 1$.
+  \end{itemize}
+  \item \textbf{Resultado:}
+  \[
+    \begin{bmatrix} Y(n+1) \\ Y(n) \\ X(n) \end{bmatrix} \sim \mathcal{N}\left(\begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix},\, \begin{bmatrix} 6 & 2 & 2 \\ 2 & 6 & 1 \\ 2 & 1 & 1 \end{bmatrix}\right).
+  \]
+\end{itemize}
+
+\subsection*{2. Estimador MMSE}
+\begin{itemize}
+  \item \textbf{Paso 1 (Propiedad Gaussiana):} al ser $X(n)$ y $\mathbf{Y}$ conjuntamente Gaussianos de media nula, $\hat{X}_{\text{mmse}}(n) = \hat{X}_{\text{lmmse}}(n) = C_{X_n \mathbf{Y}} C_{\mathbf{Y}}^{-1} \mathbf{Y}$.
+  \item \textbf{Paso 2 (Inversión de $C_{\mathbf{Y}}$):} extraemos $C_{\mathbf{Y}} = \begin{bmatrix} 6 & 2 \\ 2 & 6 \end{bmatrix}$ ($\det = 32$) y $C_{X_n\mathbf{Y}} = [2,\, 1]$:
+  \[
+    C_{\mathbf{Y}}^{-1} = \frac{1}{32}\begin{bmatrix} 6 & -2 \\ -2 & 6 \end{bmatrix} = \frac{1}{16}\begin{bmatrix} 3 & -1 \\ -1 & 3 \end{bmatrix}.
+  \]
+  \item \textbf{Paso 3 (Pesos y estimador):}
+  \[
+    \mathbf{w}^T = \begin{bmatrix} 2 & 1 \end{bmatrix}\frac{1}{16}\begin{bmatrix} 3 & -1 \\ -1 & 3 \end{bmatrix} = \begin{bmatrix} \frac{5}{16} & \frac{1}{16} \end{bmatrix} \implies \hat{X}_{\text{mmse}}(n) = \frac{5}{16}Y(n+1) + \frac{1}{16}Y(n).
+  \]
+\end{itemize}
+
+\subsection*{3. MSE mínimo}
+\[
+  \text{MMSE} = C_{X_n} - \mathbf{w}^T C_{X_n\mathbf{Y}}^T = 1 - \left(\frac{5}{16}\cdot 2 + \frac{1}{16}\cdot 1\right) = 1 - \frac{11}{16} = \frac{5}{16} = 0{,}3125.
+\]
+
+% =========================================================================
+\section{Ejercicio 1.7}
+\textbf{Enunciado:} Se tiene $Y(n) = X(n) + W(n)$ y una señal de referencia $U(n)$, todos procesos ESA de media nula, con $W$ descorrelacionado de $X$ y de $U$, y $U$ correlacionado con $X$. Se propone $\hat{Y}(n) = w(n)^T u(n)$ con $u(n) = [U(n),\dots,U(n-N+1)]^T$.
+
+\subsection*{1. Análisis y diagrama en bloques}
+\begin{itemize}
+  \item La señal de referencia $U(n)$ está correlacionada únicamente con $X(n)$ y es ortogonal al ruido $W(n)$.
+  \item Por ende, el filtro FIR lineal solo puede reconstruir la componente $X(n)$ presente en $Y(n)$.
+  \item La salida $\hat{Y}(n)$ es la \textbf{estimación limpia de $X(n)$}, mientras que el error $e(n) = Y(n) - \hat{Y}(n)$ retiene el ruido $W(n)$ más el error residual y sirve para ajustar los pesos $w(n)$.
+\end{itemize}
+\begin{verbatim}
+                     Y(n) = X(n) + W(n)
+                             |
+                             v (+)
+                           ( - ) ---> e(n) = Y(n) - Y_hat(n)
+U(n) ---> [ Filtro FIR w ] --^
+                 |
+                 v
+           Y_hat(n) = w^T u(n)   (estimacion limpia de X(n))
+\end{verbatim}
+
+\subsection*{2. Vector óptimo $w^*$ y varianza del error}
+Por el principio de ortogonalidad ($\mathbb{E}[u(n)e(n)] = \mathbf{0}$), $w^*(n)$ satisface $R_u(n) w^*(n) = R_{Yu}^T(n)$:
+\begin{itemize}
+  \item \textbf{Matriz $R_u(n)$:} cada entrada $(i,j)$ es $[R_u(n)]_{i,j} = \mathbb{E}[U(n-i)U(n-j)] = R_U(i-j)$, una matriz Toeplitz simétrica que \textbf{no depende de $n$}.
+  \item \textbf{Vector $R_{Yu}^T(n)$:} usando que $W$ y $U$ son descorrelacionados (y estacionariedad conjunta entre $X$ y $U$),
+  \[
+    [R_{Yu}^T(n)]_i = \mathbb{E}[(X(n)+W(n))U(n-i)] = \mathbb{E}[X(n)U(n-i)] + 0 = R_{XU}(-i),
+  \]
+  que \textbf{tampoco depende de $n$}.
+  \item \textbf{Conclusión sobre $w^*$:} el filtro óptimo es constante (LTI de Wiener): $w^* = R_u^{-1}R_{Xu}^T$.
+  \item \textbf{Varianza del error:} como $R_Y(0) = \sigma_X^2 + \sigma_W^2$ es constante,
+  \[
+    \operatorname{Var}(e(n)) = R_Y(0) - R_{Yu}R_u^{-1}R_{Yu}^T = \sigma_X^2 + \sigma_W^2 - R_{Xu}R_u^{-1}R_{Xu}^T,
+  \]
+  expresión también independiente de $n$.
+\end{itemize}
+
+\subsection*{3. Equivalencia con el mejor estimador MSE de $X$}
+Desarrollamos el MSE respecto de $Y(n)$ para cualquier vector $w$:
+\begin{itemize}
+  \item $\mathbb{E}[(Y(n) - w^Tu(n))^2] = \mathbb{E}[\big((X(n) - w^Tu(n)) + W(n)\big)^2]$.
+  \item Expandiendo el cuadrado:
+  \[
+    \mathbb{E}[(Y(n) - w^Tu(n))^2] = \mathbb{E}[(X(n) - w^Tu(n))^2] + \mathbb{E}[W^2(n)] + 2\mathbb{E}[(X(n) - w^Tu(n))W(n)].
+  \]
+  \item El término cruzado es nulo porque $W(n)$ está descorrelacionado tanto de $X(n)$ como de $u(n)$.
+  \item Queda $\mathbb{E}[(Y(n) - w^Tu(n))^2] = \mathbb{E}[(X(n) - w^Tu(n))^2] + \sigma_W^2$. Como $\sigma_W^2$ no depende de $w$, minimizar el MSE respecto de $Y(n)$ entrega exactamente el mismo $w^*$ que minimizarlo respecto de $X(n)$.
+\end{itemize}
+
+\subsection*{4. Implementación práctica}
+Al disponer solo de muestras $y(n)$ y $u(n)$ (sin conocer $R_u$ ni $R_{Yu}$), existen dos alternativas:
+\begin{itemize}
+  \item \textbf{En tiempo real (algoritmo LMS):} en cada muestra se calcula $\hat{y}(n) = w_n^T u(n)$, $e(n) = y(n) - \hat{y}(n)$ y se actualiza $w_{n+1} = w_n + \mu u(n)e(n)$ con $0 < \mu < 2/\operatorname{tr}(R_u)$ (o LMS normalizado si varía la potencia de $u(n)$).
+  \item \textbf{Fuera de línea (Wiener empírico):} asumiendo ergodicidad sobre un bloque largo de $L$ muestras, se estiman $\hat{R}_U(k) = \frac{1}{L}\sum u(n)u(n-k)$ y $\hat{R}_{YU}(-k) = \frac{1}{L}\sum y(n)u(n-k)$, y se resuelve $\hat{R}_u \hat{w} = \hat{R}_{Yu}^T$.
+\end{itemize}
+
+% =========================================================================
+\section{Ejercicio 1.8}
+\textbf{Enunciado:} Considere $Y(n) = X(n) + W(n)$, con $W(n)$ ruido Gaussiano de media nula y $C_W(k) = \frac{4}{3}2^{-|k|}$, y $X(n)$ proceso Gaussiano ESA de media $\mu$ y $C_X(k) = 2^{-|k|}$, independiente de $W$.
+
+\subsection*{1. Distribución conjunta de $\mathbf{Z} = [X(n),\, Y(n),\, Y(n-1)]^T$}
+\begin{itemize}
+  \item \textbf{Paso 1 (Gaussianidad y medias):} al ser $X$ y $W$ procesos Gaussianos independientes, $\mathbf{Z}$ es Normal multivariado con $\boldsymbol{\mu}_{\mathbf{Z}} = [\mu,\, \mu,\, \mu]^T$.
+  \item \textbf{Paso 2 (Autocovarianzas):} por independencia entre $X$ y $W$,
+  \[
+    C_Y(k) = C_X(k) + C_W(k) = \left(1 + \frac{4}{3}\right)2^{-|k|} = \frac{7}{3}2^{-|k|}, \qquad
+    C_{XY}(k) = C_X(k) = 2^{-|k|}.
+  \]
+  \item \textbf{Paso 3 (Matriz de covarianza):} evaluando en $k = 0$ y $k = \pm 1$:
+  \[
+    \begin{bmatrix} X(n) \\ Y(n) \\ Y(n-1) \end{bmatrix} \sim \mathcal{N}\left(
+    \begin{bmatrix} \mu \\ \mu \\ \mu \end{bmatrix},\,
+    \begin{bmatrix}
+      1 & 1 & 1/2 \\
+      1 & 7/3 & 7/6 \\
+      1/2 & 7/6 & 7/3
+    \end{bmatrix}\right).
+  \]
+\end{itemize}
+
+\subsection*{2. Estimador MMSE de $X(n)$ a partir de $\mathbf{Y} = [Y(n),\, Y(n-1)]^T$}
+\begin{itemize}
+  \item \textbf{Paso 1 (Inversión de $C_{\mathbf{Y}}$):}
+  \[
+    C_{\mathbf{Y}} = \frac{7}{6}\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} \implies C_{\mathbf{Y}}^{-1} = \frac{6}{7}\cdot\frac{1}{3}\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix} = \frac{2}{7}\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}.
+  \]
+  \item \textbf{Paso 2 (Vector de pesos):}
+  \[
+    \mathbf{w}^T = C_{X_n\mathbf{Y}}C_{\mathbf{Y}}^{-1} = \begin{bmatrix} 1 & 1/2 \end{bmatrix} \frac{2}{7}\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix} = \begin{bmatrix} \frac{3}{7} & 0 \end{bmatrix}.
+  \]
+  \item \textbf{Paso 3 (Estimador afín):} aplicando $\hat{X}_{\text{mmse}}(n) = \mu + \mathbf{w}^T(\mathbf{Y} - \boldsymbol{\mu}_{\mathbf{Y}})$,
+  \[
+    \hat{X}_{\text{mmse}}(n) = \mu + \frac{3}{7}\big(Y(n) - \mu\big) = \frac{3}{7}Y(n) + \frac{4}{7}\mu.
+  \]
+  El peso nulo en $Y(n-1)$ ocurre porque $C_W(k) = \frac{4}{3}C_X(k)$: señal y ruido comparten exactamente la misma correlación temporal.
+\end{itemize}
+
+\subsection*{3. MSE mínimo}
+\[
+  \text{MMSE} = C_{X_n} - \mathbf{w}^T C_{X_n\mathbf{Y}}^T = 1 - \left(\frac{3}{7}\cdot 1 + 0\cdot\frac{1}{2}\right) = \frac{4}{7} \approx 0{,}5714.
+\]
+
+% =========================================================================
+\section{Ejercicio 1.9}
+\textbf{Enunciado:} Se observa $Z(n)$ de media nula con $R_Z(k) = \delta(k)$ y se desea estimar $X(n)$ de media nula con $R_{XZ}(0) = 1$, $R_{XZ}(\pm 1) = 1/4$ y $0$ en otro caso.
+
+\subsection*{Propiedad clave del problema}
+Como $R_Z(k) = \delta(k)$, cualquier vector $\mathbf{Z}$ formado por muestras en instantes distintos tiene matriz de autocorrelación $R_{\mathbf{Z}} = \mathbf{I}$. En consecuencia:
+\[
+  \boldsymbol{\alpha} = R_{\mathbf{Z}}^{-1}R_{X_n\mathbf{Z}}^T = R_{X_n\mathbf{Z}}^T, \qquad
+  \text{MMSE} = \sigma_X^2 - \|\boldsymbol{\alpha}\|^2.
+\]
+
+\subsection*{1. Estimadores causales}
+\begin{itemize}
+  \item \textbf{Caso (a) $\hat{X}(n) = \alpha_0 Z(n)$:} $\alpha_0 = R_{XZ}(0) = 1$.
+  \[
+    \hat{X}_a(n) = Z(n), \qquad \text{MMSE}_a = \sigma_X^2 - 1^2 = \sigma_X^2 - 1.
+  \]
+  \item \textbf{Caso (b) $\hat{X}(n) = \alpha_0 Z(n) + \alpha_1 Z(n-1)$:} $\alpha_0 = R_{XZ}(0) = 1$, $\alpha_1 = R_{XZ}(-1) = \frac{1}{4}$.
+  \[
+    \hat{X}_b(n) = Z(n) + \frac{1}{4}Z(n-1), \qquad \text{MMSE}_b = \sigma_X^2 - \left(1 + \frac{1}{16}\right) = \sigma_X^2 - \frac{17}{16}.
+  \]
+  \item \textbf{Caso (c) $\hat{X}(n) = \alpha_0 Z(n) + \alpha_1 Z(n-1) + \alpha_2 Z(n-2)$:} $\alpha_2 = R_{XZ}(-2) = 0$.
+  \[
+    \hat{X}_c(n) = Z(n) + \frac{1}{4}Z(n-1), \qquad \text{MMSE}_c = \sigma_X^2 - \frac{17}{16}.
+  \]
+\end{itemize}
+
+\subsection*{2. Suavizador no causal}
+Para $\hat{X}(n) = \alpha_{-1}Z(n+1) + \alpha_0 Z(n) + \alpha_1 Z(n-1)$, los pesos son $\alpha_{-1} = R_{XZ}(1) = \frac{1}{4}$, $\alpha_0 = 1$ y $\alpha_1 = \frac{1}{4}$:
+\[
+  \hat{X}_s(n) = \frac{1}{4}Z(n+1) + Z(n) + \frac{1}{4}Z(n-1), \qquad
+  \text{MMSE}_s = \sigma_X^2 - \left(\frac{1}{16} + 1 + \frac{1}{16}\right) = \sigma_X^2 - \frac{9}{8}.
+\]
+
+\subsection*{3. Comparación y conclusiones}
+\begin{table}[h]
+\centering
+\begin{tabular}{llll}
+\toprule
+Caso & Tipo & Estimador $\hat{X}(n)$ & MMSE \\
+\midrule
+1a & Causal & $Z(n)$ & $\sigma_X^2 - 1$ \\
+1b & Causal & $Z(n) + \frac{1}{4}Z(n-1)$ & $\sigma_X^2 - \frac{17}{16}$ \\
+1c & Causal & $Z(n) + \frac{1}{4}Z(n-1)$ ($\alpha_2 = 0$) & $\sigma_X^2 - \frac{17}{16}$ \\
+2 & No causal (suavizado) & $\frac{1}{4}Z(n+1) + Z(n) + \frac{1}{4}Z(n-1)$ & $\sigma_X^2 - \frac{9}{8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{itemize}
+  \item Al ser $Z(n)$ blanco, agregar observaciones no altera los pesos previamente calculados.
+  \item En el caso causal, pasar de 1a a 1b baja el MMSE en $1/16$, pero agregar $Z(n-2)$ en 1c no mejora nada porque $R_{XZ}(-2) = 0$.
+  \item El suavizador no causal logra bajar el MMSE otro $1/16$ adicional con la misma cantidad de términos que 1c, aprovechando la muestra futura $Z(n+1)$ a costa de un retardo de 1 muestra en tiempo real.
+\end{itemize}
+
+% =========================================================================
+\section{Ejercicio 1.10}
+\textbf{Enunciado:} Sea $X \sim \mathcal{N}(0, R_X)$ en $\mathbb{R}^n$, $Y = HX + W$ con $H \in \mathbb{R}^{n\times n}$ inversible y $W \sim \mathcal{N}(0, I)$ descorrelacionado de $X$.
+
+\subsection*{1. Densidad conjunta $f_{X,Y}(x,y)$}
+\begin{itemize}
+  \item \textbf{Paso 1 (Independencia):} como $X$ y $W$ son conjuntamente Gaussianos y descorrelacionados, son independientes.
+  \item \textbf{Paso 2 (Densidad marginal de $X$):}
+  \[
+    f_X(x) = \frac{1}{(2\pi)^{n/2}|R_X|^{1/2}}\exp\left(-\frac{1}{2}x^T R_X^{-1} x\right).
+  \]
+  \item \textbf{Paso 3 (Densidad condicional de $Y \mid X = x$):} dado $X = x$, $Hx$ es determinístico y $W \sim \mathcal{N}(0, I)$, por lo que $Y \mid X = x \sim \mathcal{N}(Hx, I)$:
+  \[
+    f_{Y|X}(y \mid x) = \frac{1}{(2\pi)^{n/2}}\exp\left(-\frac{1}{2}(y - Hx)^T(y - Hx)\right).
+  \]
+  \item \textbf{Paso 4 (Producto):} $f_{X,Y}(x,y) = f_{Y|X}(y\mid x)f_X(x)$ entrega:
+  \[
+    f_{X,Y}(x,y) = \frac{1}{(2\pi)^n |R_X|^{1/2}} \exp\left(-\frac{1}{2}\Big[x^T R_X^{-1} x + (y - Hx)^T(y - Hx)\Big]\right).
+  \]
+\end{itemize}
+
+\subsection*{2. Demostración del estimador LMMSE}
+\begin{itemize}
+  \item \textbf{Paso 1 (Medias nulas):} $\mu_X = 0$ y $\mu_Y = H\mu_X + \mu_W = 0$, luego $b = 0$ y $\hat{X} = AY$.
+  \item \textbf{Paso 2 (Principio de ortogonalidad):} $\mathbb{E}[(X - AY)Y^T] = 0 \implies A R_Y = R_{XY}$.
+  \item \textbf{Paso 3 (Cálculo de $R_{XY}$ y $R_Y$):} usando $\mathbb{E}[XW^T] = 0$ y $\mathbb{E}[WW^T] = I$,
+  \[
+    R_{XY} = \mathbb{E}[X(HX+W)^T] = R_X H^T, \qquad
+    R_Y = \mathbb{E}[(HX+W)(HX+W)^T] = H R_X H^T + I.
+  \]
+  \item \textbf{Paso 4 (Inversibilidad y despeje):} como $R_X \succeq 0$, resulta $H R_X H^T + I \succ 0$ (siempre inversible). Despejando $A = R_{XY}R_Y^{-1}$:
+  \[
+    \hat{X}_{\text{lmmse}} = R_X H^T (H R_X H^T + I)^{-1} Y.
+  \]
+\end{itemize}
+
+% =========================================================================
+\section{Ejercicio 1.11}
+\textbf{Enunciado:} Identificación de sistema FIR $h(n) = 0{,}5\delta(n) - 0{,}3\delta(n-1) + 0{,}1\delta(n-2)$ con entrada $x(n) = \sin(0{,}2\pi n) + v(n)$, $v(n) \sim \mathcal{N}(0, 0{,}01)$, $d(n) = h(n)*x(n)$, mediante LMS de 3 coeficientes con $\mu = 0{,}05$ y $N = 2000$.
+
+\subsection*{1. Ecuaciones de actualización del LMS}
+Definimos el vector de entrada $\mathbf{x}(n) = [x(n),\, x(n-1),\, x(n-2)]^T$ y el vector de pesos $\mathbf{w}(n) = [w_0(n),\, w_1(n),\, w_2(n)]^T$:
+\begin{itemize}
+  \item Salida estimada: $\hat{d}(n) = \mathbf{w}^T(n)\mathbf{x}(n)$.
+  \item Error de estimación: $e(n) = d(n) - \hat{d}(n)$.
+  \item Actualización de pesos ($\mu = 0{,}05$): $\mathbf{w}(n+1) = \mathbf{w}(n) + \mu\,e(n)\mathbf{x}(n)$.
+\end{itemize}
+
+\subsection*{2. Significado del error $e(n)$}
+\begin{itemize}
+  \item Como $d(n) = \mathbf{h}^T\mathbf{x}(n)$ sin ruido aditivo de medición, el error resulta $e(n) = (\mathbf{h} - \mathbf{w}(n))^T \mathbf{x}(n)$.
+  \item Mide la discrepancia instantánea entre la salida del sistema desconocido y la predicción del filtro adaptativo.
+  \item Cuando $\mathbf{w}(n) \to \mathbf{h}$, el error $e(n)$ tiende a cero.
+\end{itemize}
+
+\subsection*{3. Evolución de los coeficientes}
+\begin{itemize}
+  \item La autocorrelación de la entrada es $R_x(k) = \frac{1}{2}\cos(0{,}2\pi k) + 0{,}01\,\delta(k)$.
+  \item En media, el vector de error de pesos $\boldsymbol{\epsilon}(n) = \mathbf{w}(n) - \mathbf{h}$ sigue $\mathbb{E}[\boldsymbol{\epsilon}(n+1)] = (\mathbf{I} - \mu R_x)\mathbb{E}[\boldsymbol{\epsilon}(n)]$.
+  \item Los autovalores de $R_x$ son $\lambda_1 \approx 1{,}1645$, $\lambda_2 \approx 0{,}3555$ y $\lambda_3 = 0{,}01$ (alta dispersión: $\lambda_{\max}/\lambda_{\min} \approx 116{,}5$).
+  \item Los dos modos excitados por la sinusoide convergen rápido en pocas decenas de iteraciones, pero el tercer modo —excitado solo por el ruido $v(n)$— decae lentamente con factor $(1 - 0{,}05 \cdot 0{,}01) = 0{,}9995$ por muestra (constante de tiempo cercana a $2000$ muestras).
+\end{itemize}
+
+\subsection*{4. Efecto de duplicar $\mu$}
+\begin{itemize}
+  \item La traza de $R_x$ es $\operatorname{tr}(R_x) = 3(0{,}5 + 0{,}01) = 1{,}53$, dando una cota de estabilidad $0 < \mu < \frac{2}{\operatorname{tr}(R_x)} \approx 1{,}307$.
+  \item Duplicar $\mu$ de $0{,}05$ a $0{,}10$ mantiene la estabilidad y reduce a la mitad las constantes de tiempo de todos los modos (el modo lento pasa de $0{,}9995^n$ a $0{,}9990^n$), acelerando la convergencia hacia $\mathbf{h} = [0{,}5,\, -0{,}3,\, 0{,}1]^T$.
+  \item Como contrapartida general del LMS, aumentar $\mu$ incrementa la sensibilidad a fluctuaciones estocásticas del gradiente.
+\end{itemize}
+
+\subsection*{5. Simulación en Python ($\mu = 0{,}05$, $N = 2000$)}
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+np.random.seed(0)
+N = 2000
+mu = 0.05
+n = np.arange(N)
+h = np.array([0.5, -0.3, 0.1])
+
+# Entrada y salida deseada
+v = np.random.normal(0, np.sqrt(0.01), N)
+x = np.sin(0.2 * np.pi * n) + v
+d = np.convolve(x, h)[:N]
+
+# Algoritmo LMS (M = 3, mu = 0.05)
+M = 3
+w = np.zeros(M)
+W_hist = np.zeros((N, M))
+for k in range(M - 1, N):
+    xk = x[k:k - M:-1] if k >= M else x[k::-1]
+    e = d[k] - np.dot(w, xk)
+    w = w + mu * e * xk
+    W_hist[k] = w
+
+plt.figure(figsize=(9, 4.5))
+colors = ['tab:blue', 'tab:orange', 'tab:green']
+for i in range(M):
+    plt.plot(W_hist[:, i], color=colors[i], label=f'w_{i}(n)')
+    plt.axhline(h[i], color=colors[i], linestyle='--', linewidth=1.2, label=f'h({i}) = {h[i]}')
+plt.title('Ejercicio 1.11 (5): Convergencia de los coeficientes LMS (mu = 0.05)')
+plt.xlabel('Iteracion n')
+plt.ylabel('Valor del coeficiente')
+plt.legend(ncol=3, fontsize=8)
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+\end{lstlisting}
+
+% =========================================================================
+\section{Ejercicio 1.12}
+\textbf{Enunciado:} Canal $y(n) = 0{,}8s(n) + 0{,}2s(n-1) + v(n)$ con $s(n)$ proceso random step y $v(n) \sim \mathcal{N}(0, 1)$. Ecualizador LMS de dos coeficientes ($N = 2000$, $\mu = 0{,}05$).
+
+\subsection*{1. Planteo y señal deseada}
+\begin{itemize}
+  \item Entrada del ecualizador: vector de muestras recibidas $\mathbf{y}(n) = [y(n),\, y(n-1)]^T$.
+  \item Señal deseada: como el receptor conoce la secuencia transmitida en modo entrenamiento, $d(n) = s(n)$.
+\end{itemize}
+
+\subsection*{2. Ecuaciones de actualización}
+Con $\mathbf{w}(n) = [w_0(n),\, w_1(n)]^T$:
+\begin{itemize}
+  \item Salida del ecualizador: $\hat{s}(n) = \mathbf{w}^T(n)\mathbf{y}(n)$.
+  \item Error de ecualización: $e(n) = s(n) - \hat{s}(n)$.
+  \item Actualización LMS: $\mathbf{w}(n+1) = \mathbf{w}(n) + \mu\,e(n)\mathbf{y}(n)$.
+\end{itemize}
+
+\subsection*{3. Cómo compensa la distorsión del canal}
+\begin{itemize}
+  \item El canal $H(z) = 0{,}8 + 0{,}2z^{-1}$ introduce interferencia intersimbólica (ISI) y suma ruido blanco $v(n)$ de varianza $1$.
+  \item El LMS desciende en promedio sobre la superficie de costo $J(\mathbf{w}) = \mathbb{E}[(s(n) - \mathbf{w}^T\mathbf{y}(n))^2]$ y converge al filtro de Wiener $\mathbf{w}^* = R_y^{-1}\mathbf{p}_{sy}$.
+  \item Sin ruido aproximaría la inversa $H^{-1}(z) = 1{,}25 - 0{,}3125z^{-1} + \cdots$; con ruido, $\mathbf{w}^*$ logra el compromiso óptimo entre cancelar la ISI y evitar amplificar $v(n)$.
+\end{itemize}
+
+\subsection*{4. Canal variante lentamente en el tiempo}
+\begin{itemize}
+  \item Si los coeficientes del canal varían lentamente, el óptimo $\mathbf{w}^*(n)$ se desplaza en el tiempo.
+  \item Como el LMS mantiene activo el paso $\mu > 0$, realiza \textbf{seguimiento (tracking)} de esa deriva siempre que su velocidad de convergencia supere la velocidad de variación del canal.
+  \item Esto impone un compromiso: un $\mu$ mayor mejora el seguimiento pero aumenta el desajuste (\textit{misadjustment}) por ruido de gradiente.
+\end{itemize}
+
+\subsection*{5. Simulación en Python (error de convergencia, $N = 2000$, $\mu = 0{,}05$)}
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+np.random.seed(1)
+N = 2000
+mu = 0.05
+
+# Proceso random step (simbolos equiprobables en {-1, +1})
+s = np.random.choice([-1.0, 1.0], size=N)
+v = np.random.normal(0, 1.0, size=N)
+
+# Salida del canal y(n) = 0.8 s(n) + 0.2 s(n-1) + v(n)
+y = np.zeros(N)
+y[0] = 0.8 * s[0] + v[0]
+y[1:] = 0.8 * s[1:] + 0.2 * s[:-1] + v[1:]
+
+# Ecualizador LMS de 2 coeficientes
+w = np.zeros(2)
+e = np.zeros(N)
+for n in range(1, N):
+    yn = np.array([y[n], y[n - 1]])
+    s_hat = np.dot(w, yn)
+    e[n] = s[n] - s_hat
+    w = w + mu * e[n] * yn
+
+plt.figure(figsize=(9, 4))
+plt.plot(e**2, alpha=0.35, label='e^2(n) instantaneo')
+win = 50
+plt.plot(np.convolve(e**2, np.ones(win)/win, mode='same'), label='Media movil (50 muestras)')
+plt.title('Ejercicio 1.12 (5): Error cuadratico de convergencia del ecualizador LMS')
+plt.xlabel('Iteracion n')
+plt.ylabel('e^2(n)')
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+\end{lstlisting}
+
+% =========================================================================
+\section{Ejercicio 1.13}
+\textbf{Enunciado:} Proceso AR(1) $Y(n) = 0{,}8Y(n-1) + X(n)$ con $\sigma_X^2 = 0{,}25$. Predicción de un paso con LMS de 1 coeficiente.
+
+\subsection*{1. Modelo de predicción adaptativa}
+\begin{itemize}
+  \item Señal de entrada del filtro: $u(n) = Y(n-1)$.
+  \item Señal deseada: $d(n) = Y(n)$.
+  \item Salida del predictor: $\hat{Y}(n) = w(n)Y(n-1)$.
+  \item Error de predicción: $e(n) = Y(n) - \hat{Y}(n) = Y(n) - w(n)Y(n-1)$.
+\end{itemize}
+
+\subsection*{2. Ecuación de actualización LMS}
+\[
+  w(n+1) = w(n) + \mu\,e(n)Y(n-1) = w(n) + \mu\,Y(n-1)\big(Y(n) - w(n)Y(n-1)\big).
+\]
+
+\subsection*{3. Coeficiente óptimo de Wiener $w^*$}
+\begin{itemize}
+  \item Por el principio de ortogonalidad, $\mathbb{E}[Y(n-1)(Y(n) - w^* Y(n-1))] = 0 \implies w^* = \dfrac{R_Y(1)}{R_Y(0)}$.
+  \item Multiplicando $Y(n) = 0{,}8Y(n-1) + X(n)$ por $Y(n-1)$ y tomando esperanza (con $\mathbb{E}[X(n)Y(n-1)] = 0$):
+  \[
+    R_Y(1) = 0{,}8 R_Y(0) \implies w^* = 0{,}8.
+  \]
+  \item La varianza del proceso es $R_Y(0) = \dfrac{\sigma_X^2}{1 - 0{,}8^2} = \dfrac{0{,}25}{0{,}36} = \dfrac{25}{36} \approx 0{,}6944$, y el MSE mínimo teórico es $J_{\min} = \sigma_X^2 = 0{,}25$.
+\end{itemize}
+
+\subsection*{4. Influencia de $\mu$ en convergencia y estabilidad}
+\begin{itemize}
+  \item En media, $\mathbb{E}[w(n+1) - w^*] \approx (1 - \mu R_Y(0))\mathbb{E}[w(n) - w^*]$.
+  \item Condición de estabilidad en media:
+  \[
+    0 < \mu < \frac{2}{R_Y(0)} = \frac{72}{25} = 2{,}88.
+  \]
+  \item Aumentar $\mu$ dentro del rango estable reduce la constante de tiempo $\tau \approx \frac{1}{\mu R_Y(0)}$ (convergencia más rápida), pero aumenta las oscilaciones estacionarias de $w(n)$ y el error en exceso $J_{\text{ex}} \approx \frac{\mu}{2}R_Y(0)J_{\min}$.
+\end{itemize}
+
+\subsection*{5. Variación lenta del parámetro de $0{,}8$ a $0{,}6$}
+\begin{itemize}
+  \item Conviene elegir un $\mu$ moderadamente mayor que en el caso estacionario para que la constante de tiempo sea menor que el tiempo característico del cambio y así evitar retraso (\textit{lag error}).
+  \item Al bajar el parámetro a $0{,}6$, $R_Y(0)$ cae de $0{,}6944$ a $\frac{0{,}25}{1-0{,}36} \approx 0{,}3906$, lo que hace al algoritmo ligeramente más lento para un mismo $\mu$ fijo.
+  \item Si se busca optimizar ambos regímenes, puede emplearse paso variable o LMS normalizado.
+\end{itemize}
+
+\subsection*{6. Simulación en Python ($\mu = 0{,}05$, $N = 1000$)}
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+np.random.seed(2)
+N = 1000
+mu = 0.05
+a_true = 0.8
+x = np.random.normal(0, np.sqrt(0.25), N)
+y = np.zeros(N)
+for n in range(1, N):
+    y[n] = a_true * y[n - 1] + x[n]
+
+w = 0.0
+w_hist = np.zeros(N)
+e2 = np.zeros(N)
+for n in range(1, N):
+    y_hat = w * y[n - 1]
+    e = y[n] - y_hat
+    w = w + mu * e * y[n - 1]
+    w_hist[n] = w
+    e2[n] = e**2
+
+fig, axs = plt.subplots(2, 1, figsize=(8, 6), sharex=True)
+axs[0].plot(w_hist, label='w(n) LMS')
+axs[0].axhline(a_true, color='r', linestyle='--', label='w* = 0.8')
+axs[0].set_ylabel('w(n)')
+axs[0].set_title('Ejercicio 1.13: Prediccion AR(1) con LMS')
+axs[0].legend(); axs[0].grid(True)
+
+axs[1].plot(e2, alpha=0.4, label='e^2(n)')
+axs[1].axhline(0.25, color='r', linestyle='--', label='J_min = 0.25')
+axs[1].set_xlabel('Iteracion n'); axs[1].set_ylabel('e^2(n)')
+axs[1].legend(); axs[1].grid(True)
+plt.tight_layout()
+plt.show()
+\end{lstlisting}
+
+% =========================================================================
+\section{Ejercicio 1.14}
+\textbf{Enunciado:} $Y(n) = U(n) + 0{,}5U(n-1) + 0{,}25U(n-2)$ y $X(n) = U(n) + 1{,}2U(n-1) + 0{,}6U(n-2) + 0{,}3U(n-3) + V(n)$, con $U(n) \sim \mathcal{N}(0,1)$, $V(n) \sim \mathcal{N}(0, 0{,}1)$ independientes, $L = 2000$. Filtro LMS de longitud $M = 2$.
+
+\subsection*{Verificación teórica de referencia}
+\begin{itemize}
+  \item \textbf{Autocorrelación de $Y$:} $R_Y(0) = 1 + 0{,}5^2 + 0{,}25^2 = 1{,}3125$, \quad $R_Y(1) = 0{,}5 + 0{,}5\cdot 0{,}25 = 0{,}625$.
+  \item \textbf{Correlación cruzada:} $R_{XY}(0) = 1 + 1{,}2\cdot 0{,}5 + 0{,}6\cdot 0{,}25 = 1{,}75$, \quad $R_{XY}(-1) = 1{,}2 + 0{,}6\cdot 0{,}5 + 0{,}3\cdot 0{,}25 = 1{,}575$.
+  \item \textbf{Solución de Wiener:} $w^* = R_Y^{-1}R_{XY}^T \approx [0{,}985,\, 0{,}731]^T$ con $J_{\min} \approx 0{,}115$.
+  \item \textbf{Comparación de pasos:} $\mu = 0{,}1$ converge muy rápido pero con mayor error en exceso; $\mu = 0{,}001$ es mucho más lento pero se acerca más a $J_{\min}$; $\mu = 0{,}01$ ofrece un buen equilibrio. Desde las tres condiciones iniciales $w_0$, todas las trayectorias convergen hacia $w^*$.
+\end{itemize}
+
+\subsection*{Simulación completa en Python (ítems 1 a 5)}
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+np.random.seed(3)
+L = 2000
+M = 2
+
+def gen_signals(L):
+    u = np.random.normal(0, 1.0, L + 3)
+    v = np.random.normal(0, np.sqrt(0.1), L)
+    y = u[3:] + 0.5 * u[2:-1] + 0.25 * u[1:-2]
+    x = u[3:] + 1.2 * u[2:-1] + 0.6 * u[1:-2] + 0.3 * u[:-3] + v
+    return x, y
+
+def lms_run(x, y, M, mu, w0=None):
+    L = len(x)
+    w = np.zeros(M) if w0 is None else np.array(w0, dtype=float)
+    W_hist = np.zeros((L, M))
+    e = np.zeros(L)
+    for n in range(M - 1, L):
+        yn = np.array([y[n], y[n - 1]])
+        x_hat = np.dot(w, yn)
+        e[n] = x[n] - x_hat
+        w = w + mu * e[n] * yn
+        W_hist[n] = w
+    return W_hist, e
+
+# 1 y 2. Una realizacion con mu = 0.01
+x, y = gen_signals(L)
+W_hist, _ = lms_run(x, y, M, mu=0.01)
+
+plt.figure(figsize=(8, 3.8))
+plt.plot(W_hist[:, 0], label='w_0(n)')
+plt.plot(W_hist[:, 1], label='w_1(n)')
+plt.title('Ejercicio 1.14 (2): Evolucion de coeficientes (mu = 0.01)')
+plt.xlabel('Iteracion n'); plt.ylabel('w(n)')
+plt.legend(); plt.grid(True); plt.tight_layout(); plt.show()
+
+# 3 y 4. Curva de aprendizaje J(n) promediada en 200 realizaciones
+plt.figure(figsize=(8, 4))
+for mu in [0.1, 0.01, 0.001]:
+    J = np.zeros(L)
+    for _ in range(200):
+        xr, yr = gen_signals(L)
+        _, er = lms_run(xr, yr, M, mu=mu)
+        J += er**2
+    J /= 200.0
+    plt.plot(J, label=f'mu = {mu}')
+plt.title('Ejercicio 1.14 (3-4): Curvas de aprendizaje J(n) (200 realizaciones)')
+plt.xlabel('Iteracion n'); plt.ylabel('J(n)')
+plt.legend(); plt.grid(True); plt.tight_layout(); plt.show()
+
+# 5. Trayectorias en el plano (w0, w1) desde distintas condiciones iniciales
+inits = [[-3.19, 4.47], [4.84, 4.52], [-1.65, 9.00]]
+plt.figure(figsize=(6.5, 5.5))
+for w0 in inits:
+    Wt, _ = lms_run(x, y, M, mu=0.01, w0=w0)
+    plt.plot(Wt[1:, 0], Wt[1:, 1], label=f'w0 = {w0}')
+    plt.scatter(w0[0], w0[1], s=40)
+plt.title('Ejercicio 1.14 (5): Trayectorias de los coeficientes')
+plt.xlabel('w_0'); plt.ylabel('w_1')
+plt.legend(); plt.grid(True); plt.tight_layout(); plt.show()
+\end{lstlisting}
+
+% =========================================================================
+\section{Ejercicio 1.15}
+\textbf{Enunciado:} Cancelación de ruido con MIC-1 ($X(n) = S(n) + V(n)$) y MIC-2 ($U(n)$ correlacionado con $V(n)$ pero no con $S(n)$).
+
+\subsection*{Estructura del filtro de Wiener y análisis}
+\begin{itemize}
+  \item \textbf{Estructura:} el filtro LMS toma como entrada $\mathbf{u}(n) = [U(n),\dots,U(n-M+1)]^T$ ($M = 5$) y como señal deseada $X(n)$.
+  \item \textbf{Salida limpia:} el filtro produce $\hat{V}(n) = \mathbf{w}^T(n)\mathbf{u}(n)$ (estimación del ruido), de modo que el error $e(n) = X(n) - \hat{V}(n) = \hat{S}(n)$ es la señal de audio limpia estimada.
+  \item \textbf{Relación entre $J(n)$ y $K(n)$:} por independencia entre $S$ y $(V, U)$,
+  \[
+    J(n) = \mathbb{E}[e^2(n)] = \sigma_S^2 + K(n), \qquad K(n) = \mathbb{E}[|S(n) - \hat{S}(n)|^2] = \mathbb{E}[|V(n) - \hat{V}(n)|^2].
+  \]
+  \item \textbf{Compromiso entre $\mu = 0{,}15$ y $\mu = 2$:} con $\mu = 2$ la caída inicial de $K(n)$ es mucho más veloz, pero el error estacionario queda más alto por mayor ruido de gradiente; con $\mu = 0{,}15$ converge más lento pero alcanza un piso $K(\infty)$ menor.
+\end{itemize}
+
+\subsection*{Simulación en Python (ítems a, b y c)}
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.signal import lfilter
+
+np.random.seed(4)
+N = 50000
+M = 5
+R_runs = 200
+w0 = np.full(M, 2.0)
+
+def sim_canceller(mu, R_runs=200):
+    J = np.zeros(N)
+    K = np.zeros(N)
+    for _ in range(R_runs):
+        eta = np.random.normal(0, np.sqrt(2.7e-3), N)
+        S = lfilter([1.0], [1.0, -0.5, -0.3, -0.1], eta)
+        V = np.random.normal(0, np.sqrt(8e-4), N)
+        U = lfilter([0.8, 0.2, -0.1], [1.0], V)
+        X = S + V
+
+        w = w0.copy()
+        for n in range(M - 1, N):
+            un = U[n:n - M:-1] if n >= M else U[n::-1]
+            v_hat = np.dot(w, un)
+            s_hat = X[n] - v_hat
+            w = w + mu * s_hat * un
+            J[n] += s_hat**2
+            K[n] += (S[n] - s_hat)**2
+    return J / R_runs, K / R_runs
+
+J_015, K_015 = sim_canceller(0.15, R_runs)
+J_2, K_2 = sim_canceller(2.0, R_runs)
+
+# (a) J(n) y K(n) para mu = 0.15
+plt.figure(figsize=(8, 4))
+plt.plot(J_015, label='J(n) = E[e^2(n)]')
+plt.plot(K_015, label='K(n) = E[(S - S_hat)^2]')
+plt.title('Ejercicio 1.15 (a): J(n) y K(n) para mu = 0.15')
+plt.xlabel('n'); plt.ylabel('Potencia')
+plt.legend(); plt.grid(True); plt.tight_layout(); plt.show()
+
+# (b) Comparacion K(n) en escala logaritmica
+plt.figure(figsize=(8, 4))
+plt.semilogy(K_015 + 1e-12, label='K(n), mu = 0.15')
+plt.semilogy(K_2 + 1e-12, label='K(n), mu = 2.0')
+plt.title('Ejercicio 1.15 (b): Comparacion de K(n) (escala log)')
+plt.xlabel('n'); plt.ylabel('K(n)')
+plt.legend(); plt.grid(True); plt.tight_layout(); plt.show()
+
+# (c) Esquema para pista de audio (reemplazar 'audio.wav' por la pista del campus)
+# from scipy.io import wavfile
+# fs, audio = wavfile.read('audio.wav')
+# s = 0.1 * audio.astype(float) / np.std(audio)
+# V = np.random.normal(0, np.sqrt(8e-4), len(s))
+# U = lfilter([0.8, 0.2, -0.1], [1.0], V)
+# X = s + V
+# w = np.zeros(M); s_hat = np.zeros(len(s))
+# for n in range(M - 1, len(s)):
+#     un = U[n:n - M:-1] if n >= M else U[n::-1]
+#     s_hat[n] = X[n] - np.dot(w, un)
+#     w = w + 0.15 * s_hat[n] * un
+# plt.plot((s - s_hat)**2); plt.show()
+\end{lstlisting}
+
+% =========================================================================
+\section{Ejercicio 1.16}
+\textbf{Enunciado:} Cancelación de interferencia de banda angosta $I(n) = A\cos(\omega_v n + \theta)$ ($f_v = 600$ Hz) con referencias $\cos(\omega_v n)$ y $\sin(\omega_v n)$.
+
+\subsection*{a) Estructura del filtro LMS}
+\begin{itemize}
+  \item \textbf{Descomposición trigonométrica:}
+  \[
+    I(n) = A\cos(\omega_v n + \theta) = (A\cos\theta)\cos(\omega_v n) + (-A\sin\theta)\sin(\omega_v n).
+  \]
+  \item \textbf{Orden y vector de entrada:} basta usar \textbf{$M = 2$ coeficientes} con $\mathbf{y}(n) = [\cos(\omega_v n),\, \sin(\omega_v n)]^T$ (sin líneas de retardo).
+  \item \textbf{Funcionamiento:} el filtro estima $\hat{I}(n) = w_0(n)\cos(\omega_v n) + w_1(n)\sin(\omega_v n)$ y la salida limpia es $\hat{S}(n) = e(n) = X(n) - \hat{I}(n)$. Los pesos convergen a $w_0^* = A\cos\theta$ y $w_1^* = -A\sin\theta$, actuando como un filtro \textit{notch} adaptativo muy angosto en $600$ Hz.
+\end{itemize}
+
+\subsection*{b, c y d) Implementación en Python}
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+np.random.seed(5)
+# Si dispone del archivo de audio, carguelo con scipy.io.wavfile.read
+fs = 8000
+N = 40000
+n = np.arange(N)
+# Senal de prueba (reemplazar por s = 0.1 * audio / np.std(audio))
+s = 0.1 * np.random.normal(0, 1, N)
+
+f_v = 600.0
+w_v = 2 * np.pi * f_v / fs
+A = np.random.normal(1.0, np.sqrt(0.01))
+theta = np.random.uniform(-np.pi, np.pi)
+I = A * np.cos(w_v * n + theta)
+X = s + I
+
+mu = 2e-4
+w = np.zeros(2)
+s_hat = np.zeros(N)
+for k in range(N):
+    yk = np.array([np.cos(w_v * k), np.sin(w_v * k)])
+    I_hat = np.dot(w, yk)
+    s_hat[k] = X[k] - I_hat
+    w = w + mu * s_hat[k] * yk
+
+plt.figure(figsize=(8, 4))
+plt.plot((s - s_hat)**2)
+plt.title('Ejercicio 1.16: Error cuadratico de estimacion |S(n) - S_hat(n)|^2')
+plt.xlabel('n'); plt.ylabel('Error cuadratico')
+plt.grid(True); plt.tight_layout(); plt.show()
+\end{lstlisting}
+
+% =========================================================================
+\section{Ejercicio 1.17}
+\textbf{Enunciado:} Identificación de canal $h = [1,\, 0{,}4,\, 0{,}3,\, 0{,}1,\, -0{,}2,\, 0{,}05]$ más ruido $V(n) \sim \mathcal{N}(0, 0{,}02)$, entrada binaria $Y(n) = 2B(n)-1$, $L = 2000$.
+
+\subsection*{Elección de $M$ y comparación de $\mu$}
+\begin{itemize}
+  \item \textbf{Orden del filtro:} como $h(n)$ tiene $6$ coeficientes, se elige \textbf{$M = 6$} para representar exactamente al canal sin submodelado ni grados de libertad redundantes.
+  \item \textbf{Con $\mu = 0{,}1$:} convergencia rápida en pocas decenas de iteraciones, pero mayor fluctuación en los pesos $\hat{w}_n$ y piso $\hat{J}(\infty)$ claramente por encima de $\sigma_V^2 = 0{,}02$.
+  \item \textbf{Con $\mu = 0{,}005$:} convergencia más lenta (varios cientos de iteraciones), pero estimaciones mucho más suaves y $\hat{J}(\infty)$ muy cercano al piso teórico $\sigma_V^2 = 0{,}02$.
+\end{itemize}
+
+\subsection*{Simulación en Python (ítems a--d)}
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+np.random.seed(6)
+h = np.array([1.0, 0.4, 0.3, 0.1, -0.2, 0.05])
+M = len(h)
+L = 2000
+
+def gen_channel(L):
+    Y = 2 * np.random.binomial(1, 0.5, L) - 1
+    V = np.random.normal(0, np.sqrt(0.02), L)
+    X = np.convolve(Y, h)[:L] + V
+    return Y, X
+
+def identify_lms(Y, X, M, mu):
+    L = len(Y)
+    w = np.zeros(M)
+    W_hist = np.zeros((L, M))
+    e = np.zeros(L)
+    for n in range(M - 1, L):
+        yn = Y[n:n - M:-1] if n >= M else Y[n::-1]
+        e[n] = X[n] - np.dot(w, yn)
+        w = w + mu * e[n] * yn
+        W_hist[n] = w
+    return W_hist, e
+
+# (a) y (b)
+Y, X = gen_channel(L)
+for mu in [0.1, 0.005]:
+    W_hist, _ = identify_lms(Y, X, M, mu)
+    plt.figure(figsize=(8.5, 4))
+    for i in range(M):
+        plt.plot(W_hist[:, i], label=f'w_{i}(n)')
+        plt.axhline(h[i], linestyle='--', linewidth=0.9)
+    plt.title(f'Ejercicio 1.17: Coeficientes estimados (mu = {mu})')
+    plt.xlabel('n'); plt.ylabel('Valor')
+    plt.legend(ncol=3, fontsize=8); plt.grid(True); plt.tight_layout(); plt.show()
+
+# (c) y (d) Curva de aprendizaje (100 realizaciones)
+plt.figure(figsize=(8, 4))
+for mu in [0.1, 0.005]:
+    J = np.zeros(L)
+    for _ in range(100):
+        Yr, Xr = gen_channel(L)
+        _, er = identify_lms(Yr, Xr, M, mu)
+        J += er**2
+    plt.plot(J / 100.0, label=f'mu = {mu}')
+plt.axhline(0.02, color='k', linestyle=':', label='sigma_v^2 = 0.02')
+plt.title('Ejercicio 1.17: Curvas de aprendizaje J(n)')
+plt.xlabel('n'); plt.ylabel('J(n)')
+plt.legend(); plt.grid(True); plt.tight_layout(); plt.show()
+\end{lstlisting}
+
+% =========================================================================
+\section{Ejercicio 1.18}
+\textbf{Enunciado:} Ecualizador LMS ($M = 11$, $\mu = 0{,}01$, $D = 7$, $L = 3000$) para el canal $h(n) = 0{,}5(1 + \cos(2\pi(n-2)/W))$ con $n \in \{1,2,3\}$, $W = 3{,}1$ y ruido $\sigma_V^2 = 10^{-4}$.
+
+\subsection*{a) Esquema en bloques}
+\begin{itemize}
+  \item La secuencia binaria $S(n)$ atraviesa el canal $h(n)$ y se suma ruido $V(n)$, obteniendo $Y(n)$.
+  \item El filtro LMS recibe $Y(n)$ y produce $Z(n) = \mathbf{w}^T(n)\mathbf{y}(n)$.
+  \item Como señal deseada se usa $X(n) = S(n - D)$, de modo que el error $e(n) = S(n-D) - Z(n)$ adapta $w(n)$ para que $h_{\text{tot}}(n) = h(n) * w(n) \approx \delta(n - D)$ y $|H_{\text{tot}}(\omega)| \approx 1$.
+\end{itemize}
+
+\subsection*{b--e) Simulación completa en Python}
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+np.random.seed(7)
+W_param = 3.1
+n_h = np.array([1, 2, 3])
+h = 0.5 * (1 + np.cos(2 * np.pi * (n_h - 2) / W_param))
+L = 3000
+M = 11
+
+def run_eq(mu, D, L=3000, M=11):
+    S = 2 * np.random.binomial(1, 0.5, L) - 1
+    V = np.random.normal(0, np.sqrt(1e-4), L)
+    Y = np.convolve(S, h)[:L] + V
+    w = np.zeros(M)
+    e = np.zeros(L)
+    for n in range(max(M - 1, D), L):
+        yn = Y[n:n - M:-1] if n >= M else Y[n::-1]
+        z = np.dot(w, yn)
+        e[n] = S[n - D] - z
+        w = w + mu * e[n] * yn
+    return w, e
+
+# (b) y (c) Respuestas al impulso y en frecuencia
+w_opt, _ = run_eq(mu=0.01, D=7)
+h_tot = np.convolve(h, w_opt)
+
+fig, axs = plt.subplots(2, 1, figsize=(8.5, 6))
+axs[0].stem(h, linefmt='C0-', markerfmt='C0o', label='h(n)')
+axs[0].stem(w_opt, linefmt='C1-', markerfmt='C1s', label='w(n)')
+axs[0].stem(h_tot, linefmt='C2-', markerfmt='C2^', label='h_tot(n)')
+axs[0].set_title('Ejercicio 1.18 (c): Respuestas al impulso')
+axs[0].legend(); axs[0].grid(True)
+
+w_freq = np.linspace(0, np.pi, 512)
+H_f = np.abs(np.fft.rfft(h, 1024))[:512]
+W_f = np.abs(np.fft.rfft(w_opt, 1024))[:512]
+Htot_f = np.abs(np.fft.rfft(h_tot, 1024))[:512]
+axs[1].plot(w_freq, H_f, label='|H(w)|')
+axs[1].plot(w_freq, W_f, label='|W(w)|')
+axs[1].plot(w_freq, Htot_f, label='|H_tot(w)|')
+axs[1].set_title('Respuestas en frecuencia'); axs[1].set_xlabel('w [rad]')
+axs[1].legend(); axs[1].grid(True)
+plt.tight_layout(); plt.show()
+
+# (d) Curva de aprendizaje para distintos mu (100 realizaciones)
+plt.figure(figsize=(8, 4))
+for mu in [0.005, 0.01, 0.05]:
+    J = np.zeros(L)
+    for _ in range(100):
+        _, er = run_eq(mu=mu, D=7)
+        J += er**2
+    plt.semilogy(J / 100.0 + 1e-12, label=f'mu = {mu}')
+plt.title('Ejercicio 1.18 (d): Curvas de aprendizaje J(n)')
+plt.xlabel('n'); plt.ylabel('J(n)')
+plt.legend(); plt.grid(True); plt.tight_layout(); plt.show()
+
+# (e) Barrido de retardo D en {0, ..., 14} con mu = 0.0075
+D_vals = np.arange(15)
+J_inf = []
+for D in D_vals:
+    J_acc = 0.0
+    for _ in range(50):
+        _, er = run_eq(mu=0.0075, D=D)
+        J_acc += np.mean(er[-500:]**2)
+    J_inf.append(J_acc / 50.0)
+
+plt.figure(figsize=(8, 4))
+plt.plot(D_vals, J_inf, 'o-')
+plt.title('Ejercicio 1.18 (e): Error estacionario J(inf) en funcion del retardo D')
+plt.xlabel('Retardo D'); plt.ylabel('J(inf)')
+plt.grid(True); plt.tight_layout(); plt.show()
+\end{lstlisting}
+\begin{itemize}
+  \item \textbf{Conclusión del ítem (e):} el retardo óptimo que minimiza $\hat{J}(\infty)$ se ubica cerca del centro de la longitud combinada del canal y el ecualizador ($D \approx 6$ o $7$), ya que permite al filtro FIR causal compensar tanto los precursores como los poscursores del canal simétrico $h(n)$.
+\end{itemize}
+
+\end{document}

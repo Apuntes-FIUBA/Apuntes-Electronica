@@ -1,0 +1,345 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[spanish, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{accent}{RGB}{24, 78, 119}
+\definecolor{muted}{RGB}{90, 98, 106}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    urlcolor=accent,
+    pdftitle={Resolución Evaluación Promoción - Procesos Estocásticos}
+}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE \bfseries \color{accent} Procesos Estocásticos}\\[0.3em]
+    {\large \bfseries Resolución Completa -- Evaluación de Promoción (23/06/2025)}\\[0.3em]
+    {\small \color{muted} Facultad de Ingeniería, Universidad de Buenos Aires (FIUBA)}
+\end{center}
+
+\vspace{0.5em}
+\hrule
+\vspace{1.2em}
+
+% =========================================================================
+\section*{Ejercicio 1: Principio de ortogonalidad para el estimador MMSE}
+
+\textbf{Enunciado.} Al demostrar el principio de ortogonalidad para el estimador MMSE dijimos que
+\[
+    \mathbb{E}\big[\hat{X}(X - \hat{X})\big] = \mathbb{E}\Big[\mathbb{E}\big[\hat{X}(X - \hat{X}) \mid Y\big]\Big] = 0.
+\]
+Explique cómo se obtiene esta igualdad y qué implica el principio de ortogonalidad.
+
+\subsection*{Obtención de la igualdad}
+
+Recordemos que el estimador de mínimo error cuadrático medio (MMSE, por sus siglas en inglés) de una variable aleatoria $X$ a partir de la observación $Y$ está dado por la esperanza condicional:
+\[
+    \hat{X} = \hat{X}_{\mathrm{MMSE}} = \mathbb{E}[X \mid Y].
+\]
+La igualdad planteada se justifica en dos pasos fundamentales:
+
+\begin{enumerate}
+    \item \textbf{Primera igualdad (Ley de la esperanza iterada o esperanza total):} Para cualquier variable aleatoria integrable $Z$ (en particular, $Z = \hat{X}(X - \hat{X})$), su esperanza puede calcularse tomando primero la esperanza condicional dado $Y$ y luego la esperanza respecto de $Y$:
+    \[
+        \mathbb{E}\big[\hat{X}(X - \hat{X})\big] = \mathbb{E}_Y\Big[\mathbb{E}_{X \mid Y}\big[\hat{X}(X - \hat{X}) \mid Y\big]\Big].
+    \]
+    (En el caso vectorial, con $X \in \mathbb{R}^n$ e $Y \in \mathbb{R}^m$, la expresión análoga utiliza el producto interno $\mathbb{E}[\hat{X}^T(X - \hat{X})]$).
+
+    \item \textbf{Segunda igualdad (propiedad de la esperanza condicional y definición de $\hat{X}_{\mathrm{MMSE}}$):} Como el estimador $\hat{X} = g(Y) = \mathbb{E}[X \mid Y]$ es una función determinística de $Y$, al condicionar en $Y$ se comporta como una constante y puede extraerse fuera de la esperanza condicional interna:
+    \begin{align*}
+        \mathbb{E}\big[\hat{X}(X - \hat{X}) \mid Y\big]
+        &= \hat{X}\,\mathbb{E}\big[X - \hat{X} \mid Y\big] \\
+        &= \hat{X}\,\Big(\mathbb{E}[X \mid Y] - \mathbb{E}[\hat{X} \mid Y]\Big) \\
+        &= \hat{X}\,\Big(\mathbb{E}[X \mid Y] - \hat{X}\Big).
+    \end{align*}
+    Dado que $\hat{X} = \mathbb{E}[X \mid Y]$, el paréntesis se anula idénticamente: $\mathbb{E}[X \mid Y] - \hat{X} = 0$. En consecuencia, la esperanza externa resulta:
+    \[
+        \mathbb{E}\Big[\mathbb{E}\big[\hat{X}(X - \hat{X}) \mid Y\big]\Big] = \mathbb{E}[0] = 0.
+    \]
+\end{enumerate}
+
+\subsection*{Implicancias del principio de ortogonalidad}
+
+Dos variables (o vectores) aleatorios $U$ y $V$ se dicen \textit{ortogonales} si $\mathbb{E}[U^T V] = 0$. Por lo tanto, el resultado anterior establece que:
+\begin{itemize}
+    \item \textbf{Ortogonalidad entre el error y el estimador:} El error de estimación $E = X - \hat{X}_{\mathrm{MMSE}}$ es ortogonal al estimador óptimo $\hat{X}_{\mathrm{MMSE}}$. Más aún, mediante el mismo razonamiento se demuestra que $E$ es ortogonal a \textit{cualquier} función $h(Y)$ de las observaciones (con segundo momento finito): $\mathbb{E}[h(Y)^T (X - \hat{X}_{\mathrm{MMSE}})] = 0$.
+    \item \textbf{Interpretación geométrica:} En el espacio de Hilbert de variables aleatorias de segundo momento finito (con producto interno $\langle U, V \rangle = \mathbb{E}[U^T V]$), $\hat{X}_{\mathrm{MMSE}}$ representa la \textit{proyección ortogonal} de $X$ sobre el subespacio $\mathcal{S}$ formado por todas las funciones medibles de $Y$. El error $X - \hat{X}_{\mathrm{MMSE}}$ es el vector perpendicular a $\mathcal{S}$ que minimiza la distancia cuadrática media.
+    \item \textbf{Interpretación estadística:} Toda la información contenida en $Y$ que puede aprovecharse para predecir $X$ ya ha sido extraída por $\hat{X}_{\mathrm{MMSE}}$; el error residual no guarda correlación alguna con las observaciones ni con el propio estimador.
+\end{itemize}
+
+% =========================================================================
+\section*{Ejercicio 2: Estimador LMMSE de media nula}
+
+\textbf{Enunciado.} Sea $X$ un VeA que se desea estimar a partir de realizaciones de $Y$ utilizando un LMMSE. Considere que ambos son de media nula.
+\begin{itemize}
+    \item Explique por qué $\hat{X}$ es insesgado.
+    \item Calcule la matriz de covarianza del error $X - \hat{X}$.
+\end{itemize}
+
+\subsection*{Insesgamiento de $\hat{X}$}
+
+Para vectores aleatorios $X \in \mathbb{R}^n$ e $Y \in \mathbb{R}^m$ en el caso general, el estimador lineal de mínimo error cuadrático medio (LMMSE) tiene la forma:
+\[
+    \hat{X}_{\mathrm{LMMSE}} = \mu_X + C_{XY} C_Y^{-1} (Y - \mu_Y).
+\]
+Como por hipótesis ambos vectores son de media nula ($\mu_X = \mathbb{E}[X] = 0$ y $\mu_Y = \mathbb{E}[Y] = 0$), las matrices de covarianza coinciden con las de correlación ($C_X = R_X$, $C_Y = R_Y$, $C_{XY} = R_{XY}$) y el estimador se reduce a:
+\[
+    \hat{X} = C_{XY} C_Y^{-1} Y = R_{XY} R_Y^{-1} Y.
+\]
+Un estimador $\hat{X}$ es \textit{insesgado} si su valor esperado coincide con el valor esperado del vector a estimar, es decir, $\mathbb{E}[\hat{X}] = \mathbb{E}[X]$ (o equivalentemente, si el error tiene media nula: $\mathbb{E}[X - \hat{X}] = 0$). Calculando la esperanza de $\hat{X}$ y usando la linealidad del operador esperanza:
+\[
+    \mathbb{E}[\hat{X}] = \mathbb{E}\big[C_{XY} C_Y^{-1} Y\big] = C_{XY} C_Y^{-1}\,\mathbb{E}[Y] = C_{XY} C_Y^{-1} \cdot 0 = 0 = \mathbb{E}[X].
+\]
+Por lo tanto, $\hat{X}$ es un estimador insesgado.
+
+\subsection*{Matriz de covarianza del error $E = X - \hat{X}$}
+
+Dado que $\mathbb{E}[E] = \mathbb{E}[X - \hat{X}] = \mathbb{E}[X] - \mathbb{E}[\hat{X}] = 0$, la matriz de covarianza del error coincide con su matriz de correlación:
+\[
+    \mathrm{Cov}(E) = \mathbb{E}\big[E E^T\big] = \mathbb{E}\Big[\big(X - C_{XY} C_Y^{-1} Y\big)\big(X - C_{XY} C_Y^{-1} Y\big)^T\Big].
+\]
+Recordando que $C_Y$ es simétrica (luego $(C_Y^{-1})^T = C_Y^{-1}$) y que $C_{XY}^T = C_{YX}$, tenemos $(C_{XY} C_Y^{-1} Y)^T = Y^T C_Y^{-1} C_{YX}$. Desarrollando el producto y aplicando la linealidad de la esperanza:
+\begin{align*}
+    \mathrm{Cov}(E)
+    &= \mathbb{E}\big[X X^T\big] - \mathbb{E}\big[X Y^T\big] C_Y^{-1} C_{YX} - C_{XY} C_Y^{-1} \mathbb{E}\big[Y X^T\big] + C_{XY} C_Y^{-1} \mathbb{E}\big[Y Y^T\big] C_Y^{-1} C_{YX} \\
+    &= C_X - C_{XY} C_Y^{-1} C_{YX} - C_{XY} C_Y^{-1} C_{YX} + C_{XY} C_Y^{-1} \underbrace{C_Y C_Y^{-1}}_{I} C_{YX} \\
+    &= C_X - C_{XY} C_Y^{-1} C_{YX}.
+\end{align*}
+De forma equivalente (por ser procesos de media nula), $\mathrm{Cov}(X - \hat{X}) = R_X - R_{XY} R_Y^{-1} R_{YX}$.
+
+% =========================================================================
+\section*{Ejercicio 3: Ecuaciones de diseño del filtro de Wiener}
+
+\textbf{Enunciado.} Se desea estimar $x(n)$ a partir de $y(n)$ utilizando un filtro de Wiener de duración $M$. Plantee las ecuaciones de diseño de $w(n)$, la respuesta impulsiva del filtro de Wiener.
+
+\subsection*{Planteo del problema y ecuaciones de Wiener--Hopf}
+
+Suponemos que $X(n)$ e $Y(n)$ son procesos estocásticos conjuntamente estacionarios en sentido amplio (CESA) y, sin pérdida de generalidad, de media nula. Utilizamos la convención de correlación de la cátedra:
+\[
+    R_Y(k) = \mathbb{E}[Y(n)Y(n+k)], \qquad R_{XY}(k) = \mathbb{E}[X(n)Y(n+k)].
+\]
+Un filtro de Wiener causal FIR de duración $M$ (es decir, con $M$ coeficientes $w(0), w(1), \dots, w(M-1)$; nótese que si la duración se define con orden $M$, los coeficientes son $M+1$, desde $0$ hasta $M$) estima $X(n)$ a partir de la ventana deslizante de observaciones pasadas y presentes $\{Y(n), Y(n-1), \dots, Y(n-M+1)\}$ mediante la convolución:
+\[
+    \hat{X}(n) = \sum_{s=0}^{M-1} w(s)\, Y(n-s).
+\]
+Agrupando los coeficientes y las observaciones en vectores columna de $\mathbb{R}^M$:
+\[
+    \mathbf{w} = \begin{bmatrix} w(M-1) \\ \vdots \\ w(1) \\ w(0) \end{bmatrix},
+    \qquad
+    \mathbf{Y}(n) = \begin{bmatrix} Y(n-M+1) \\ \vdots \\ Y(n-1) \\ Y(n) \end{bmatrix},
+\]
+se tiene $\hat{X}(n) = \mathbf{w}^T \mathbf{Y}(n)$.
+
+Para minimizar el error cuadrático medio $J(\mathbf{w}) = \mathbb{E}[|X(n) - \hat{X}(n)|^2]$, aplicamos el principio de ortogonalidad, que exige que el error $E(n) = X(n) - \hat{X}(n)$ sea ortogonal a cada observación de la ventana:
+\[
+    \mathbb{E}\big[\big(X(n) - \hat{X}(n)\big)\,Y(n-k)\big] = 0, \qquad k = 0, 1, \dots, M-1.
+\]
+Sustituyendo $\hat{X}(n)$ y distribuyendo la esperanza:
+\[
+    \sum_{s=0}^{M-1} w(s)\,\mathbb{E}[Y(n-s)Y(n-k)] = \mathbb{E}[X(n)Y(n-k)], \qquad k = 0, 1, \dots, M-1.
+\]
+Por estacionariedad conjunta, $\mathbb{E}[Y(n-s)Y(n-k)] = R_Y(s-k) = R_Y(k-s)$ (función par) y $\mathbb{E}[X(n)Y(n-k)] = R_{XY}(-k)$. Así se obtienen las \textbf{ecuaciones normales (o de Wiener--Hopf)}:
+\[
+    \sum_{s=0}^{M-1} w(s)\,R_Y(k-s) = R_{XY}(-k), \qquad k = 0, 1, \dots, M-1.
+\]
+
+En forma matricial, definiendo la matriz de autocorrelación $R_Y = \mathbb{E}[\mathbf{Y}(n)\mathbf{Y}(n)^T] \in \mathbb{R}^{M \times M}$ (Toeplitz y simétrica) y el vector fila de correlación cruzada $R_{XY} = \mathbb{E}[X(n)\mathbf{Y}(n)^T] \in \mathbb{R}^{1 \times M}$:
+\[
+    \begin{bmatrix}
+        R_Y(0) & R_Y(1) & \cdots & R_Y(M-1) \\
+        R_Y(1) & R_Y(0) & \cdots & R_Y(M-2) \\
+        \vdots & \vdots & \ddots & \vdots \\
+        R_Y(M-1) & R_Y(M-2) & \cdots & R_Y(0)
+    \end{bmatrix}
+    \begin{bmatrix}
+        w(M-1) \\
+        w(M-2) \\
+        \vdots \\
+        w(0)
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+        R_{XY}(-(M-1)) \\
+        R_{XY}(-(M-2)) \\
+        \vdots \\
+        R_{XY}(0)
+    \end{bmatrix},
+\]
+es decir, $R_Y\,\mathbf{w} = R_{XY}^T$. Si $R_Y$ es invertible (definida positiva), la respuesta impulsiva óptima del filtro de Wiener resulta:
+\[
+    \mathbf{w} = R_Y^{-1} R_{XY}^T.
+\]
+
+% =========================================================================
+\section*{Ejercicio 4: Relación con MMSE e implementación como filtro FIR causal}
+
+\textbf{Enunciado.} Relacione el filtro de Wiener con el criterio de estimación MMSE y explique por qué es posible implementar el filtro de Wiener como un filtro FIR causal.
+
+\subsection*{Relación entre el filtro de Wiener y el criterio MMSE}
+
+El criterio MMSE busca el estimador $\hat{X}(n) = g(\mathbf{Y}(n))$ que minimice $\mathbb{E}[|X(n) - \hat{X}(n)|^2]$ sin restricciones de forma, cuya solución es la esperanza condicional $\mathbb{E}[X(n) \mid \mathbf{Y}(n)]$. Sin embargo, calcular esta esperanza requiere conocer la distribución conjunta completa y suele conducir a estimadores no lineales difíciles de implementar.
+
+El filtro de Wiener adopta el mismo criterio de costo (minimizar el MSE), pero restringe la búsqueda a \textbf{estimadores lineales} de las observaciones (criterio LMMSE). Así, el filtro de Wiener es exactamente la solución LMMSE para el problema de filtrado de procesos estocásticos estacionarios, requiriendo únicamente el conocimiento de la estadística de segundo orden ($R_Y$ y $R_{XY}$). En el caso particular en que $X(n)$ e $Y(n)$ son procesos \textit{conjuntamente gaussianos}, la esperanza condicional es lineal y el filtro de Wiener coincide exactamente con el estimador MMSE óptimo global.
+
+\subsection*{Por qué es posible implementarlo como un filtro FIR causal}
+
+La implementación del estimador como un sistema LTI, FIR y causal se fundamenta en tres propiedades del problema de filtrado:
+\begin{enumerate}
+    \item \textbf{Causalidad:} En el esquema de filtrado, para estimar $X(n)$ en el instante $n$ solo se utilizan observaciones pasadas y presentes $\{Y(n-M+1), \dots, Y(n)\}$, sin requerir muestras futuras.
+    \item \textbf{Respuesta impulsiva finita (FIR):} La ventana de observación tiene una longitud finita ($M$ muestras), por lo que la estimación es una suma finita de productos $\sum_{s=0}^{M-1} w(s) Y(n-s)$, sin realimentación de salidas anteriores.
+    \item \textbf{Invariancia en el tiempo (LTI):} Como $X(n)$ e $Y(n)$ son conjuntamente estacionarios en sentido amplio (CESA) y la ventana de observación se desplaza junto con $n$, tanto la matriz de autocorrelación $R_Y$ como el vector de correlación cruzada $R_{XY}$ dependen únicamente de las diferencias temporales (retardos) y \textbf{no dependen del instante $n$}. En consecuencia, el vector de pesos óptimo $\mathbf{w} = R_Y^{-1} R_{XY}^T$ es constante en el tiempo, y la operación $\hat{X}(n) = \sum_{s=0}^{M-1} w(s) Y(n-s)$ es precisamente la convolución discreta de la entrada $Y(n)$ con la respuesta impulsiva fija $w(s)$ de un filtro FIR causal. (Esto contrasta con el suavizado en una ventana fija, que es no causal y variante en el tiempo).
+\end{enumerate}
+
+% =========================================================================
+\section*{Ejercicio 5: Algoritmo de máximo descenso (\textit{steepest descent})}
+
+\textbf{Enunciado.} Considere el algoritmo de máximo descenso (\textit{steepest descent}) para filtrado.
+\begin{itemize}
+    \item ¿A dónde converge el algoritmo?
+    \item ¿Cómo controla la velocidad de convergencia del algoritmo?
+\end{itemize}
+
+\subsection*{Punto de convergencia}
+
+La función costo de Wiener es:
+\[
+    J(\mathbf{w}) = \mathbb{E}\big[|X(n) - \mathbf{w}^T \mathbf{Y}(n)|^2\big] = \sigma_X^2 - R_{XY}\mathbf{w} - \mathbf{w}^T R_{YX} + \mathbf{w}^T R_Y \mathbf{w},
+\]
+cuyo gradiente respecto de $\mathbf{w}$ es $\nabla J(\mathbf{w}) = 2(R_Y \mathbf{w} - R_{XY}^T)$. El algoritmo de máximo descenso actualiza los coeficientes en la dirección opuesta al gradiente:
+\[
+    \mathbf{w}_{n+1} = \mathbf{w}_n - \mu\,(R_Y \mathbf{w}_n - R_{XY}^T), \qquad n = 0, 1, \dots
+\]
+(donde el factor $2$ suele absorberse en el parámetro $\mu > 0$).
+
+Como $R_Y$ es simétrica y definida positiva, $J(\mathbf{w})$ es una función cuadrática estrictamente convexa, por lo que posee un \textbf{único mínimo global}, que coincide con el filtro de Wiener $\mathbf{w}^* = \mathbf{w}_{\mathrm{LMMSE}} = R_Y^{-1} R_{XY}^T$ (donde $\nabla J(\mathbf{w}^*) = 0$). En consecuencia, siempre que el paso $\mu$ se elija dentro del rango de estabilidad ($0 < \mu < 2/\lambda_{\max}(R_Y)$ para la ecuación anterior), el algoritmo converge de forma determinística a la solución óptima de Wiener:
+\[
+    \lim_{n \to \infty} \mathbf{w}_n = \mathbf{w}_{\mathrm{LMMSE}}.
+\]
+
+\subsection*{Control de la velocidad de convergencia}
+
+La velocidad de convergencia se controla mediante el \textbf{parámetro de tamaño de paso $\mu > 0$}:
+\begin{itemize}
+    \item Un valor de $\mu$ demasiado pequeño produce pasos cortos y una convergencia lenta hacia $\mathbf{w}_{\mathrm{LMMSE}}$.
+    \item Aumentar $\mu$ acelera la convergencia, pero existe un límite superior dado por el mayor autovalor de $R_Y$ ($\mu < 2/\lambda_{\max}(R_Y)$); si se supera ese umbral, el algoritmo oscila y diverge.
+    \item Además, la rapidez de convergencia en las distintas direcciones del espacio de parámetros está condicionada por la dispersión de autovalores de $R_Y$ (el número de condición $\lambda_{\max}(R_Y)/\lambda_{\min}(R_Y)$): cuanto mayor es esta relación, más lenta resulta la convergencia en la dirección asociada al autovalor mínimo.
+\end{itemize}
+
+% =========================================================================
+\section*{Ejercicio 6: Algoritmo LMS (\textit{Least-Mean-Square})}
+
+\textbf{Enunciado.} Considere ahora el algoritmo LMS para filtrado.
+\begin{itemize}
+    \item Explique por qué el LMS forma parte de la familia de estimadores de gradiente estocástico.
+    \item ¿El LMS tiene convergencia garantizada?
+\end{itemize}
+
+\subsection*{Por qué pertenece a la familia de algoritmos de gradiente estocástico}
+
+En el algoritmo de máximo descenso, el término de corrección proporcional al gradiente exacto puede reescribirse como:
+\[
+    R_Y \mathbf{w}_n - R_{XY}^T = \mathbb{E}\big[\mathbf{Y}(n)\mathbf{Y}(n)^T\big]\mathbf{w}_n - \mathbb{E}\big[\mathbf{Y}(n)X(n)\big] = \mathbb{E}\big[\mathbf{Y}(n)(\mathbf{w}_n^T \mathbf{Y}(n) - X(n))\big] = -\mathbb{E}\big[\mathbf{Y}(n)E(n)\big],
+\]
+donde $E(n) = X(n) - \hat{X}(n)$. Calcular esta esperanza exige conocer la estadística conjunta ($R_Y$ y $R_{XY}$), lo cual suele no estar disponible en problemas reales o con procesos no estacionarios.
+
+El algoritmo LMS reemplaza el operador esperanza $\mathbb{E}[\cdot]$ por su estimación instantánea obtenida a partir de una única realización en el instante $n$:
+\[
+    \mathbf{w}_{n+1} = \mathbf{w}_n + \mu\,\mathbf{y}(n)\,e(n)
+\]
+(o $\mathbf{w}_{n+1} = \mathbf{w}_n - \mu\,\mathbf{y}(n)\,e(n)$ si se define $e(n) = \hat{x}(n) - x(n)$). Debido a que la dirección de descenso ya no es el gradiente determinístico exacto sino una \textbf{aproximación aleatoria (ruidosa)} basada en muestras de realizaciones del proceso, el LMS pertenece a la familia de algoritmos de \textit{gradiente estocástico}.
+
+\subsection*{¿Tiene convergencia garantizada?}
+
+\textbf{No}, el algoritmo LMS no tiene convergencia determinística garantizada al filtro de Wiener $\mathbf{w}_{\mathrm{LMMSE}}$:
+\begin{itemize}
+    \item Al actualizarse con una estimación ruidosa del gradiente, el vector $\mathbf{w}_n$ es en sí mismo un vector aleatorio. Bajo condiciones adecuadas, converge en media hacia $\mathbf{w}_{\mathrm{LMMSE}}$, pero en régimen permanente continúa fluctuando aleatoriamente en torno al óptimo (convergencia ruidosa).
+    \item Como consecuencia de esas fluctuaciones, el costo cuadrático medio en régimen permanente supera al costo óptimo de Wiener: $J(\mathbf{w}_n) = J_{\mathrm{Wiener}} + J_{\mathrm{ex}}(n)$, donde $J_{\mathrm{ex}}(n) > 0$ es el error cuadrático medio en exceso.
+    \item Además, para asegurar la estabilidad en media se requiere que el paso cumpla $0 < \mu < \frac{2}{\mathrm{tr}(R_Y)}$ (condición suficiente). Cuando $R_Y$ es desconocida, verificar esta cota no siempre es posible de manera exacta (suele aproximarse mediante la energía instantánea en la ventana $\sum_{l=0}^{M-1}|y(n-l)|^2$), por lo que una mala elección de $\mu$ o variaciones bruscas en la potencia de la señal pueden provocar divergencia.
+\end{itemize}
+
+% =========================================================================
+\section*{Ejercicio 7: Ecuaciones de Yule--Walker}
+
+\textbf{Enunciado.} Considere el proceso $Y(k) + \sum_{i=1}^{N} a_i Y(k-i) = X(k)$ junto con $h(q)$, $q = 0, 1, \dots$, la respuesta impulsiva del sistema causal asociado. Para obtener las ecuaciones de Yule--Walker, se realizaron los siguientes pasos:
+\begin{enumerate}[label=(\alph*)]
+    \item $\big[Y(k) + \sum_{i=1}^{N} a_i Y(k-i)\big] Y(k+p) = X(k) Y(k+p)$.
+    \item $R_Y(p) + \sum_{i=1}^{N} a_i R_Y(p+i) = R_{XY}(p)$.
+    \item $R_{XY}(p) = \sum_{q=0}^{\infty} h[q]\,\mathbb{E}[X(k) X(k+p-q)] = \begin{cases} \sigma_X^2 h(p) & p \ge 0 \\ 0 & p < 0 \end{cases}$.
+\end{enumerate}
+Explique cada uno de estos pasos.
+
+\subsection*{Explicación detallada}
+
+El modelo corresponde a un proceso autorregresivo de orden $N$, $\mathrm{AR}(N)$, donde la entrada $X(k)$ es ruido blanco de media nula y varianza $\sigma_X^2$ (es decir, $R_X(m) = \mathbb{E}[X(k)X(k+m)] = \sigma_X^2 \delta[m]$), y el sistema LTI causal asociado es estable de modo que la salida $Y(k)$ es estacionaria en sentido amplio (ESA).
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Multiplicación por $Y(k+p)$:} Se multiplican ambos miembros de la ecuación en diferencias por la variable aleatoria $Y(k+p)$ (el proceso desplazado en $p$ muestras). El objetivo de este paso es formar productos de muestras separadas por un retardo $p$, de modo que al aplicar posteriormente el operador esperanza aparezcan las funciones de autocorrelación de $Y$ y de correlación cruzada entre $X$ e $Y$.
+
+    \item \textbf{Toma de esperanza y estacionariedad:} Se aplica el operador esperanza $\mathbb{E}[\cdot]$ a ambos miembros. Usando la linealidad de la esperanza y la estacionariedad en sentido amplio (con la convención $R_Y(\tau) = \mathbb{E}[Y(k)Y(k+\tau)]$ y $R_{XY}(\tau) = \mathbb{E}[X(k)Y(k+\tau)]$):
+    \begin{itemize}
+        \item $\mathbb{E}[Y(k)Y(k+p)] = R_Y(p)$.
+        \item $\mathbb{E}[Y(k-i)Y(k+p)] = R_Y\big((k+p) - (k-i)\big) = R_Y(p+i)$.
+        \item $\mathbb{E}[X(k)Y(k+p)] = R_{XY}(p)$.
+    \end{itemize}
+    Reemplazando estos resultados se obtiene directamente $R_Y(p) + \sum_{i=1}^{N} a_i R_Y(p+i) = R_{XY}(p)$.
+
+    \item \textbf{Evaluación de la correlación cruzada $R_{XY}(p)$:} Como $Y$ es la salida de un sistema LTI causal con respuesta impulsiva $h[q]$ ($q \ge 0$) excitado por $X$, podemos escribir $Y(k+p)$ mediante la suma de convolución:
+    \[
+        Y(k+p) = \sum_{q=0}^{\infty} h[q]\,X(k+p-q).
+    \]
+    Sustituyendo esta expresión en $R_{XY}(p) = \mathbb{E}[X(k)Y(k+p)]$ e intercambiando esperanza y sumatoria por linealidad:
+    \[
+        R_{XY}(p) = \sum_{q=0}^{\infty} h[q]\,\mathbb{E}[X(k)X(k+p-q)].
+    \]
+    Como $X(k)$ es ruido blanco de varianza $\sigma_X^2$, se cumple $\mathbb{E}[X(k)X(k+p-q)] = R_X(p-q) = \sigma_X^2 \delta[p-q]$. Analizamos los dos casos según el signo de $p$:
+    \begin{itemize}
+        \item \textbf{Si $p \ge 0$:} Como $q$ recorre $0, 1, 2, \dots$, existe un único término no nulo en la sumatoria cuando $q = p$, donde $\delta[p-q] = 1$. Luego, $R_{XY}(p) = \sigma_X^2 h(p)$. (En particular, para $p=0$ y un sistema $\mathrm{AR}(N)$ con $h(0) = 1$, resulta $R_{XY}(0) = \sigma_X^2$).
+        \item \textbf{Si $p < 0$:} Para todo $q \ge 0$ se tiene $p - q < 0 \neq 0$, por lo que $\delta[p-q] = 0$ en todos los términos de la suma y resulta $R_{XY}(p) = 0$. Físicamente, por causalidad, $Y(k+p)$ con $p < 0$ depende únicamente de muestras pasadas de la entrada $X(m)$ con $m \le k+p < k$, las cuales son incorrelacionadas con la muestra futura de ruido blanco $X(k)$.
+    \end{itemize}
+\end{enumerate}
+
+% =========================================================================
+\section*{Ejercicio 8: Obtención de la respuesta en frecuencia de un sistema LTI}
+
+\textbf{Enunciado.} Sean $X(n)$, $Y(n)$ los procesos de entrada y salida respectivamente de un sistema LTI $H$. ¿Qué información desearía recolectar para obtener la respuesta en frecuencia del sistema?
+
+\subsection*{Información necesaria y justificación}
+
+Supongamos que el sistema LTI es estable, con respuesta impulsiva $h(n)$ y respuesta en frecuencia $H(e^{j\omega})$, y que la entrada $X(n)$ es un proceso estacionario en sentido amplio (ESA).
+
+Si únicamente se recolectara información para estimar las densidades espectrales de potencia de entrada y salida ($S_X(e^{j\omega})$ y $S_Y(e^{j\omega})$), la relación
+\[
+    S_Y(e^{j\omega}) = |H(e^{j\omega})|^2\,S_X(e^{j\omega})
+\]
+permitiría recuperar solamente el \textbf{módulo} $|H(e^{j\omega})|$, perdiendo por completo la información de fase del sistema.
+
+Para obtener la respuesta en frecuencia \textbf{completa} $H(e^{j\omega})$ (módulo y fase), utilizamos la relación entre la autocorrelación de la entrada y la correlación cruzada entre entrada y salida. Siguiendo la convención $R_{XY}(k) = \mathbb{E}[X(n)Y(n+k)]$:
+\[
+    R_{XY}(k) = \mathbb{E}\!\left[X(n)\sum_{m=-\infty}^{\infty} h(m)\,X(n+k-m)\right] = \sum_{m=-\infty}^{\infty} h(m)\,R_X(k-m) = (h * R_X)(k).
+\]
+Aplicando la transformada de Fourier en tiempo discreto (DTFT) a ambos miembros, se obtiene la relación espectral:
+\[
+    S_{XY}(e^{j\omega}) = H(e^{j\omega})\,S_X(e^{j\omega}) \implies H(e^{j\omega}) = \frac{S_{XY}(e^{j\omega})}{S_X(e^{j\omega})}.
+\]
+
+Por lo tanto, la información que se desea recolectar es:
+\begin{enumerate}
+    \item \textbf{La autocorrelación de la entrada $R_X(k)$} (o su densidad espectral de potencia $S_X(e^{j\omega})$) y \textbf{la correlación cruzada entrada--salida $R_{XY}(k)$} (o la densidad espectral cruzada $S_{XY}(e^{j\omega})$). En la práctica, asumiendo ergodicidad en correlación, esto implica recolectar realizaciones simultáneas suficientemente largas de la entrada $x(n)$ y de la salida $y(n)$ para estimar $R_X(k)$ y $R_{XY}(k)$.
+    \item \textbf{Condición sobre la excitación:} Es indispensable que el proceso de entrada $X(n)$ tenga contenido espectral no nulo en todas las frecuencias de interés, es decir, $S_X(e^{j\omega}) \neq 0$ para todo $\omega \in [-\pi, \pi]$, de modo que el cociente $S_{XY}(e^{j\omega}) / S_X(e^{j\omega})$ esté bien definido. Un caso ideal es utilizar \textbf{ruido blanco} de varianza conocida $\sigma_X^2$ como entrada, ya que $S_X(e^{j\omega}) = \sigma_X^2$ es constante y directamente $H(e^{j\omega}) = S_{XY}(e^{j\omega}) / \sigma_X^2$ (o en el dominio temporal, $h(k) = R_{XY}(k)/\sigma_X^2$).
+\end{enumerate}
+
+\end{document}
